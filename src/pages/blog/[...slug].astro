@@ -1,13 +1,12 @@
 ---
 import { getCollection, render } from 'astro:content';
+import { readingStats } from '../../lib/readingStats';
 import BlogPost from '../../layouts/BlogPost.astro';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
   return posts.map((post) => {
-    const text = post.body ?? '';
-    const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
-    const readingTimeMinutes = Math.max(1, Math.round(wordCount / 220));
+    const { wordCount, readingTimeMinutes } = readingStats(post.body);
     return {
       params: { slug: post.id },
       props: { post, slug: post.id, wordCount, readingTimeMinutes },
@@ -16,11 +15,12 @@ export async function getStaticPaths() {
 }
 
 const { post, slug, wordCount, readingTimeMinutes } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 ---
 
 <BlogPost
   {...post.data}
+  {headings}
   slug={slug}
   wordCount={wordCount}
   readingTimeMinutes={readingTimeMinutes}

@@ -25,7 +25,7 @@ const studies = (await getCollection('case-studies'))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 const total = tag.count;
 const pageTitle = `${tag.name} — ${total} ${total === 1 ? 'post' : 'posts'} | Mohd Haroon`;
-const pageDescription = `Engineering articles and case studies tagged "${tag.name}" by Mohd Haroon. ${total} ${total === 1 ? 'piece' : 'pieces'} on ${tag.name.toLowerCase()} from a full stack developer.`;
+const pageDescription = `Engineering articles and case studies tagged "${tag.name}" by Mohd Haroon. ${total} ${total === 1 ? 'piece' : 'pieces'} on ${tag.name.toLowerCase()} from a software engineer.`;
 ---
 
 <Layout

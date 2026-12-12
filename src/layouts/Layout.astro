@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import Equipment from '../components/Equipment.astro';
 import displayFont from '@fontsource/anton/files/anton-latin-400-normal.woff2?url';
 import bodyFont from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url';
 import Analytics from '@vercel/analytics/astro';
@@ -34,10 +35,10 @@ interface Props {
 }
 
 const {
-  title = 'Mohd Haroon — Full Stack Developer',
-  description = 'Self-taught full stack developer Mohd Haroon builds production-grade web applications with React, TypeScript, Node.js, and Web3. Explore case studies and engineering blog posts.',
+  title = 'Mohd Haroon — Software Engineer',
+  description = 'Projects, case studies and writing by Mohd Haroon, a software engineer based in India.',
   image = '/images/og-default.png',
-  imageAlt = 'Mohd Haroon — Full Stack Developer portfolio preview',
+  imageAlt = 'Mohd Haroon — Software Engineer portfolio preview',
   imageWidth = 1200,
   imageHeight = 630,
   canonicalURL,
@@ -73,10 +74,10 @@ const personaKeywords =
     ? [
         'Mohd Haroon',
         'Haroon Saifi',
-        'full stack developer',
-        'full stack developer India',
+        'software engineer',
+        'software engineer India',
         'TypeScript developer',
-        'web developer portfolio',
+        'software developer portfolio',
       ]
     : [];
 const allKeywords = Array.from(
@@ -94,11 +95,11 @@ const personSchema = {
   givenName: 'Mohd',
   familyName: 'Haroon',
   url: site.toString(),
-  jobTitle: 'Full Stack Developer',
+  jobTitle: 'Software Engineer',
   description:
-    'Self-taught full stack developer building production-grade web applications with React, TypeScript, Node.js, and Web3.',
+    'Self-taught software engineer based in India. I build developer tools, APIs and applications.',
   knowsAbout: [
-    'Full Stack Development',
+    'Software Engineering',
     'TypeScript',
     'JavaScript',
     'React',
@@ -119,7 +120,7 @@ const personSchema = {
   ],
   hasOccupation: {
     '@type': 'Occupation',
-    name: 'Full Stack Developer',
+    name: 'Software Engineer',
     occupationLocation: {
       '@type': 'Country',
       name: 'India',
@@ -142,7 +143,7 @@ const websiteSchema = {
   alternateName: 'Haroon Saifi Portfolio',
   inLanguage: 'en-US',
   description:
-    'Personal portfolio, engineering blog, and case studies by Mohd Haroon — full stack developer.',
+    'Personal portfolio, engineering blog, and case studies by Mohd Haroon — software engineer.',
   publisher: { '@id': personSchemaId },
   potentialAction: {
     '@type': 'SearchAction',
@@ -268,8 +269,7 @@ const ogLocale = 'en_US';
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f7f5ee" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#191917" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f8f5ed" />
     <link rel="preload" as="font" href={bodyFont} type="font/woff2" crossorigin="anonymous" />
     {type !== 'article' && <link rel="preload" as="font" href={displayFont} type="font/woff2" crossorigin="anonymous" />}
     <link rel="icon" href="/favicon.ico" />
@@ -312,7 +312,7 @@ const ogLocale = 'en_US';
     <meta name="twitter:label1" content={readingTimeMinutes ? 'Reading time' : 'Written by'} />
     <meta name="twitter:data1" content={readingTimeMinutes ? `${readingTimeMinutes} min read` : 'Mohd Haroon'} />
     <meta name="twitter:label2" content={section ?? 'Category'} />
-    <meta name="twitter:data2" content={section ?? 'Full Stack Development'} />
+    <meta name="twitter:data2" content={section ?? 'Software Engineering'} />
 
     {
       publishedISO && (
@@ -335,36 +335,46 @@ const ogLocale = 'en_US';
     <slot name="head" />
     <ClientRouter />
     <script is:inline>
-      function applyTheme() {
-        document.documentElement.classList.add('js');
+      // Set the palette before first paint, including Astro document swaps.
+      (() => {
+        let mode, palette;
         try {
-          var root = document.documentElement;
-          root.classList.toggle('dark', localStorage.getItem('theme') === 'dark');
-          var palette = localStorage.getItem('palette');
-          if (palette) root.setAttribute('data-theme', palette);
-          else root.removeAttribute('data-theme');
+          mode = localStorage.getItem('theme');
+          palette = localStorage.getItem('palette');
         } catch {}
-      }
-
-      applyTheme();
-      document.addEventListener('astro:after-swap', applyTheme);
-      document.addEventListener('click', function (e) {
-        if (!(e.target instanceof Element)) return;
-        var seed = e.target.closest('[data-palette]');
-        if (!seed) return;
-        var palette = seed.getAttribute('data-palette');
-        var root = document.documentElement;
-        if (palette === 'default') root.removeAttribute('data-theme');
-        else root.setAttribute('data-theme', palette);
-        try {
-          if (palette === 'default') localStorage.removeItem('palette');
-          else localStorage.setItem('palette', palette);
-        } catch {}
-      });
+        function sync() {
+          const root = document.documentElement;
+          root.classList.add('js');
+          root.classList.toggle('dark', mode === 'dark');
+          root.dataset.theme = palette || 'default';
+          document.querySelector('[data-mode]')?.setAttribute('aria-pressed', String(mode === 'dark'));
+          document.querySelectorAll('[data-palette]').forEach(button => {
+            button.setAttribute('aria-pressed', String(button.dataset.palette === root.dataset.theme));
+          });
+          const background = getComputedStyle(root).getPropertyValue('--background').trim();
+          if (background) document.querySelector('meta[name="theme-color"]').content = background;
+        }
+        sync();
+        document.addEventListener('astro:after-swap', sync);
+        document.addEventListener('astro:page-load', sync);
+        document.addEventListener('click', event => {
+          if (!(event.target instanceof Element)) return;
+          const button = event.target.closest('[data-palette], [data-mode]');
+          if (!button) return;
+          if (button.hasAttribute('data-mode')) mode = mode === 'dark' ? 'light' : 'dark';
+          else palette = button.dataset.palette;
+          sync();
+          try {
+            localStorage.setItem('theme', mode || 'light');
+            localStorage.setItem('palette', palette || 'default');
+          } catch {}
+        });
+      })();
     </script>
   </head>
   <body id="top" class="selection:bg-primary selection:text-primary-foreground">
     <a href="#main" class="skip">Skip to content</a>
+    <Equipment />
     <slot />
 
     {process.env.VERCEL && <Analytics />}

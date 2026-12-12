@@ -1,107 +1,52 @@
 ---
-title: "How I Learned Coding: From Android Phone to Internship"
-description: "Learn how I started coding on an Android phone with Termux and Neovim, built my first portfolio, landed a startup internship, and grew into a full stack developer."
+title: "I built my first portfolio on an Android phone"
+description: "I was quite proud of the navbar. Then I lost the whole site, learnt Git and started again."
 pubDate: "2025-01-15"
-updatedDate: "2025-01-15"
+updatedDate: "2026-12-12"
 category: "Career"
 tags: ["Career Journey", "Self Taught Developer", "Termux", "Neovim"]
 ---
 
-import Callout from '../../components/mdx/Callout.astro';
-import Divider from '../../components/mdx/Divider.astro';
-import TechStack from '../../components/mdx/TechStack.astro';
-import Tldr from '../../components/mdx/Tldr.astro';
-import Faq from '../../components/mdx/Faq.astro';
+One of the first things I remember being really happy about as a developer was getting a navbar to work. Then I made a carousel. All of this was in HTML and CSS, on my phone, for a portfolio I was building for myself.
 
-<Tldr>
-I learned to code on an Android phone using Termux and Neovim, no laptop, no formal CS background. Building a phishing demo as a teenager turned into a real portfolio, then Angular, then PrepZone, then my first startup internship working with React and Web3. The full journey was 1000+ GitHub commits and three years of compounding side projects.
-</Tldr>
+I’d love to show you that website. It got deleted from my phone.
 
-## How Can You Learn to Code Without a Laptop?
+That’s how I learnt Git.
 
-You can learn to code without a laptop by installing **Termux** on an Android phone and using **Neovim** as your editor. Termux gives you a real Linux terminal, Neovim gives you a keyboard-driven editor, and you can write HTML, CSS, JavaScript, run Git, push to GitHub, and even build full backend projects. It is a constrained setup, but it teaches the fundamentals faster than any IDE.
+## How I ended up coding on a phone
 
-## The Spark
+By the time I finished class 12, I’d studied C++ for two years and was still pretty bad at programming. What interested me back then was hacking. I wanted to see if I could make a copy of the Instagram login page for a phishing demo.
 
-In 2022, right after 12th grade, I was bad at coding despite two years of C++. I wasn't interested in programming — I was interested in **hacking**.
+I didn’t have a laptop and I knew practically nothing about HTML or CSS. I found Termux, which let me run a terminal on Android. [Neovim](/blog/my-neovim-journey) was the only editor that worked well for me in it, so that was the one I learnt.
 
-While exploring that world, I learned phishing was one of the easiest attack vectors. So I tried building a demo Instagram login page. No laptop, no knowledge of HTML or CSS. Just an Android phone.
+I was ridiculously pleased when I got that page working. For the first time I wanted to sit down and make another website. That’s where the portfolio came in.
 
-I discovered **Termux** — a terminal emulator for Android — and **Neovim** was the only editor that worked well in it. That became my dev environment. My first phishing page was a copy of Instagram's login that sent credentials to a Telegram bot.
+## I kept making the same website
 
-<Callout type="story" title="The first win">
-It was hacky, ugly, and probably full of bugs — but it worked. That single moment of "I built this and it actually does something" changed everything for me.
-</Callout>
+I liked the colours on the next version. I even got a parallax effect working. But the more portfolios I looked at, the more dated mine felt. I wanted the layout to work properly on different screen sizes, and I wanted a blog.
 
-<Divider variant="dots" />
+Somehow I decided the way to go about this was to learn Angular. I picked it as my first framework because it looked difficult. My logic was that if I picked the harder one, I’d learn faster.
 
-## Building Portfolios
+I found a design I really liked online and tried to reproduce it in Angular 14. Guess [what I built first](https://github.com/HaroonSaifi17/PortfolioV1/commit/2067226718896fe4d175ab2b255251225d3c5de0). The navbar, again.
 
-That small win pushed me to learn more. I decided to build a portfolio website with only HTML and CSS. Making a navbar and carousel from scratch was genuinely exciting.
+A little over a month later I made a commit called [“Complete Portfolio page and start work on blog”](https://github.com/HaroonSaifi17/PortfolioV1/commit/3e8ba27f2bc7ee66b59e4848e7fc3ff6c3035dcd). By December I was [connecting the blog to an API](https://github.com/HaroonSaifi17/PortfolioV1/commit/bb6e8dc850cf17e3f6adaa9aaee0e62a79fe8e7e), adding search and figuring out pagination. That one website kept giving me things to learn.
 
-Then my phone wiped the project. Gone. That's how I learned version control matters — I started using **Git** immediately.
+## A friend had a startup idea
 
-My next portfolio looked decent: good colors, a parallax effect, responsive layout. But I wanted to go further. I picked **Angular** as my first framework — deliberately choosing the harder option because I believed harder things force faster learning.
+He wanted to build a website where students could practise for their entrance exams. I started working on [PrepZone](/case-studies/prepzone-platform).
 
-<Callout type="tip">
-I still think this approach works. If you're comfortable, you're not learning. Pick the tool that scares you a little.
-</Callout>
+I was in over my head on that one. There was a student app to build, a separate one for the people adding the questions, and a backend for both. I wrote the backend in Node and Express. Then I rewrote it several times because by the time I’d got one part working, I could see a much cleaner way to write the part I’d done before it. It felt good to be able to spot that myself.
 
-I rebuilt the portfolio in Angular 14, replicating a strong UI/UX design I found online and adding features like a blog section. It became one of my best learning experiences.
+In my first year of engineering I applied to all the tech societies at college. I got into every one I applied to. The two things they were impressed with were PrepZone and the portfolio I kept redoing.
 
-<Divider variant="zigzag" />
+I started going to hackathons and building more projects. Crossing a thousand commits on GitHub felt like a big deal to me then.
 
-## PrepZone and Early Projects
+## I finally got a laptop
 
-Alongside the portfolio work, a friend pitched a startup idea: an EdTech platform for students. I started building **PrepZone** — a tough project for a beginner, but it took shape bit by bit. I built the backend with Express and Node, rewrote the code several times to make it cleaner, and each rewrite felt like real progress.
+That was in my first year of college too. I moved from Termux to Arch Linux on WSL, kept Neovim and started using tmux. I spent a lot of time on my dotfiles. Give me a whole laptop and apparently the first thing I want is my terminal back.
 
-<TechStack items={["Angular", "Node.js", "Express", "MongoDB"]} />
+As the projects got bigger, I found it harder to keep track of what I was passing around in JavaScript, so I moved to TypeScript. Then came React, state management and trying to understand which parts of a page should render on the server and which in the browser. It took me a few months to get my head around all that.
 
-Around the same time, I was in my first year of engineering. I applied to every tech society on campus and got selected in all of them — they were impressed by the portfolio and PrepZone. I started doing hackathons, building side projects, and hit **1000+ commits** on GitHub before the year ended.
+*An update from my first internship.* In February 2025 I joined [MeowFi](/case-studies/meowfi-dapp), an early-stage startup. I knew React. I had to learn Web3 from scratch. One of my jobs was to build a dashboard that showed people what they had in their wallets.
 
-<Divider variant="wave" />
-
-## Leveling Up
-
-JavaScript without types gets messy fast. I moved to **TypeScript** and started learning React, SSR vs CSR, state management patterns — the frontend ecosystem was evolving quickly and it was overwhelming. But I absorbed it over a few months and started building more complex projects.
-
-I also finally got my first laptop in my first year of college. My workflow stayed the same though: **WSL with Arch, Neovim, and tmux**. I started maintaining my dotfiles and building custom development workflows.
-
-<TechStack items={["TypeScript", "React", "Next.js", "Node.js", "Neovim", "tmux"]} />
-
-<Divider variant="stars" />
-
-## First Internship
-
-Then I landed an internship at an early-stage startup working with **React and Web3**. Web3 was completely new — smart contracts, wallets, on-chain data — so I learned from scratch.
-
-It marked a real shift: from a self-taught student building side projects to a developer working on production applications that real people use.
-
-<Callout type="note">
-The biggest difference between side projects and production work isn't the code — it's the accountability. When real users depend on what you build, you think differently about every decision.
-</Callout>
-
-<Faq
-  items={[
-    {
-      q: "Can you learn to code on an Android phone?",
-      a: "Yes. Install Termux for a real Linux terminal and Neovim as your editor. You can write HTML, CSS, JavaScript, run Git, push to GitHub, and build small backend projects. It is a constrained setup, but it teaches the fundamentals faster than any IDE."
-    },
-    {
-      q: "Do you need a CS degree to become a full stack developer?",
-      a: "No. Most of the developers I respect most are self-taught. A CS degree helps with algorithms and theory, but portfolio, real shipped projects, and GitHub history are what get you hired. Focus on building, not credentials."
-    },
-    {
-      q: "How many GitHub commits should a junior developer have?",
-      a: "There is no magic number, but 1000+ commits in a year signals consistent building. The quality of the work matters far more than the count, but the count is a useful proxy for whether someone actually codes outside of class."
-    },
-    {
-      q: "Is it realistic to get a developer internship in the first year of college?",
-      a: "Yes if you have a strong portfolio, real deployed projects, and visible GitHub activity. Startups care about what you have shipped, not your year. The application bar is higher at large companies that filter on college name."
-    },
-    {
-      q: "What is the best way to learn a new framework as a beginner?",
-      a: "Pick the harder option on purpose. If you choose Angular when everyone around you picks React, you will learn patterns that transfer across frameworks faster. Comfort is the enemy of learning at the early stage."
-    }
-  ]}
-/>
+A few years earlier I’d been excited to get a navbar working on my phone. Now somebody was going to open a page I’d made to check their balance.

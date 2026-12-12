@@ -1,15 +1,13 @@
 ---
-import { tagSlug } from '../../lib/topics';
 
 interface Props {
   pubDate: Date;
   updatedDate?: Date;
-  tags: string[];
   prefix: string;
   slug: string;
 }
 
-const { pubDate, updatedDate, tags, prefix, slug } = Astro.props;
+const { pubDate, updatedDate, prefix, slug } = Astro.props;
 const dateFormat = new Intl.DateTimeFormat('en-US', {
   month: 'long',
   day: 'numeric',
@@ -18,29 +16,24 @@ const dateFormat = new Intl.DateTimeFormat('en-US', {
 });
 ---
 
-<dl>
-  <div>
-    <dt class="eyebrow">Published</dt>
-    <dd>
-      <time datetime={pubDate.toISOString()} transition:name={`${prefix}-date-${slug}`}>
-        {dateFormat.format(pubDate)}
-      </time>
-    </dd>
-  </div>
+<div class="byline">
+  <span>By <a href="/#experience">Mohd Haroon</a></span>
+  <time datetime={pubDate.toISOString()} transition:name={`${prefix}-date-${slug}`}>
+    {dateFormat.format(pubDate)}
+  </time>
   {updatedDate && updatedDate > pubDate && (
-    <div>
-      <dt class="eyebrow">Updated</dt>
-      <dd><time datetime={updatedDate.toISOString()}>{dateFormat.format(updatedDate)}</time></dd>
-    </div>
+    <span>Updated <time datetime={updatedDate.toISOString()}>{dateFormat.format(updatedDate)}</time></span>
   )}
-  {tags.length > 0 && (
-    <div class="reading-wide">
-      <dt class="eyebrow">Topics</dt>
-      <dd class="reading-tags">
-        {tags.map((tag, index) => (
-          <>{index > 0 && ', '}<a href={`/blog/topics/${tagSlug(tag)}`} data-astro-prefetch>{tag}</a></>
-        ))}
-      </dd>
-    </div>
-  )}
-</dl>
+</div>
+
+<style>
+  .byline { display: flex; align-items: baseline; gap: .45rem 1rem; flex-wrap: wrap; color: var(--muted-foreground); font-size: clamp(.9rem, 1.22vw, 1.05rem); font-weight: 480; margin-bottom: clamp(2.2rem, 4vw, 3.6rem) }
+  .byline > :not(:first-child) { padding-left: 1rem; border-left: 1px solid var(--line) }
+  a { color: var(--foreground); font-weight: 670 }
+  a:hover { text-decoration: underline; text-underline-offset: .22em }
+  @media(max-width: 38rem) {
+    .byline { gap: .24rem .75rem }
+    .byline > :not(:first-child) { padding-left: .75rem }
+    .byline > span:last-child { border: 0; padding-left: 0; flex-basis: 100%; font-size: .83rem }
+  }
+</style>

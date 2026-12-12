@@ -42,7 +42,7 @@ export const GET: APIRoute = async ({ site }) => {
   <channel>
     <title>Mohd Haroon — Engineering Blog</title>
     <link>${site.toString()}</link>
-    <description>Engineering blog by Mohd Haroon on full stack development, TypeScript, Angular, AI tooling, and modern developer workflows.</description>
+    <description>Mohd Haroon writes about building software, developer tools, and working with AI.</description>
     <language>en-us</language>
     <lastBuildDate>${lastBuildDate}</lastBuildDate>
     <atom:link href="${new URL('/rss.xml', site).toString()}" rel="self" type="application/rss+xml" />

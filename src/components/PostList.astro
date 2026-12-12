@@ -1,10 +1,12 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { readingStats } from '../lib/readingStats';
 
 interface Props {
   posts: CollectionEntry<'blog'>[];
+  digest?: boolean;
 }
-const { posts } = Astro.props;
+const { posts, digest = false } = Astro.props;
 const dateFormat = new Intl.DateTimeFormat('en-US', {
   day: 'numeric',
   month: 'short',
@@ -12,14 +14,17 @@ const dateFormat = new Intl.DateTimeFormat('en-US', {
   timeZone: 'Asia/Kolkata',
 });
 ---
-<div class="posts">
-  {posts.map(({data: post, id}) =>
+<div class:list={["posts", {digest}]}>
+  {posts.map(({data: post, id, body}) =>
     <a href={`/blog/${id}`} data-astro-prefetch
+      data-category={post.category}
       data-post={ [post.title, post.description, post.category, ...(post.tags ?? [])].join(' ').toLowerCase() }>
       <time class="eyebrow" datetime={post.pubDate.toISOString()} transition:name={`blog-date-${id}`}>
         {dateFormat.format(post.pubDate)}
       </time>
+      {digest && <span class="duration eyebrow">{readingStats(body).readingTimeMinutes} min read</span>}
       <span class="title" transition:name={`blog-title-${id}`}>{post.title}</span>
+      {digest && <span class="description">{post.description}</span>}
       <span class="category eyebrow">{post.category}</span>
       <svg width="30" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M4 12h16m-8-8 8 8-8 8" fill="none" stroke="currentColor" stroke-width="1.7"/>
@@ -53,10 +58,41 @@ const dateFormat = new Intl.DateTimeFormat('en-US', {
   @media(hover:hover) {
     a:hover .title { transform: translateX(.4em) }
   }
+  .digest a:not([hidden]) {
+    grid-template-columns: auto auto 1fr auto;
+    gap: 1rem 1.25rem;
+    padding-block: clamp(1.85rem, 3.4vw, 3rem);
+  }
+  .digest a:first-child:not([hidden]) { padding-top: 1.65rem }
+  .digest time { grid-column: 1 }
+  .digest .duration { color: var(--muted-foreground) }
+  .digest .category { grid-row: 1; grid-column: 3 / 5; color: var(--ink) }
+  .digest svg { grid-column: 4; grid-row: 2; align-self: start }
+  .digest .title {
+    grid-column: 1 / 4; grid-row: 2;
+    font-weight: 670; font-size: clamp(1.65rem, 3.05vw, 2.6rem); text-wrap: pretty;
+  }
+  .description {
+    grid-column: 1 / 4;
+    font-size: clamp(1rem, 1.4vw, 1.2rem);
+    line-height: 1.5;
+    color: var(--muted-foreground);
+    max-width: 62ch;
+    text-wrap: pretty;
+  }
   @media(max-width: 800px) {
     a:not([hidden]) { grid-template-columns: auto 1fr 24px; gap: 1rem; align-items: start }
     .title { grid-column: 1/3; grid-row:2 }
     .category { justify-self: start }
     svg { grid-row:2; grid-column:3; width: 24px }
+    .digest .category { justify-self: end }
+    .digest a:not([hidden]) { gap: .85rem }
+    .description { grid-column: 1 / -1 }
+  }
+  @media(max-width: 430px) {
+    .digest .eyebrow { font-size: clamp(.62rem, 2.72vw, .76rem) }
+    .digest .title { font-size: 1.57rem; grid-column: 1/-1 }
+    .digest a:not([hidden]) { gap: .8rem .65rem }
+    .digest svg { display: none }
   }
 </style>

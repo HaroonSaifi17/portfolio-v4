@@ -1,13 +1,12 @@
 ---
 import { getCollection, render } from 'astro:content';
+import { readingStats } from '../../lib/readingStats';
 import CaseStudy from '../../layouts/CaseStudy.astro';
 
 export async function getStaticPaths() {
   const studies = await getCollection('case-studies');
   return studies.map((study) => {
-    const text = study.body ?? '';
-    const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
-    const readingTimeMinutes = Math.max(1, Math.round(wordCount / 220));
+    const { wordCount, readingTimeMinutes } = readingStats(study.body);
     return {
       params: { slug: study.id },
       props: { study, slug: study.id, wordCount, readingTimeMinutes },
@@ -16,11 +15,12 @@ export async function getStaticPaths() {
 }
 
 const { study, slug, wordCount, readingTimeMinutes } = Astro.props;
-const { Content } = await render(study);
+const { Content, headings } = await render(study);
 ---
 
 <CaseStudy
   {...study.data}
+  {headings}
   slug={slug}
   wordCount={wordCount}
   readingTimeMinutes={readingTimeMinutes}

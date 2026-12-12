@@ -7,7 +7,7 @@ import FirstSite from './FirstSite.svelte';
     <div class="copy">
       <h2 class="display">About me</h2>
       <div class="story">
-        <p>I built my first portfolio on an Android phone with Termux and Neovim. Then my phone wiped the whole thing. <a href="/blog/how-i-start-my-journey">That’s how I learned Git.</a></p>
+        <p>I built my first portfolio on an Android phone with Termux and Neovim. Then I lost the whole site. <a href="/blog/how-i-start-my-journey">That’s how I learned Git.</a></p>
         <p>I got a laptop in my first year of college. I kept Neovim. And I keep rebuilding this website.</p>
       </div>
       <h3 class="eyebrow">Experience</h3>
@@ -15,23 +15,23 @@ import FirstSite from './FirstSite.svelte';
         <details name="jobs">
           <summary>
             <strong>MeowFi</strong>
-            <span>Full-stack developer intern</span>
+            <span>Engineering intern</span>
             <small>Feb – Oct 2025</small>
           </summary>
-          <p>I built the React frontend, moved the app and API into a shared TypeScript workspace, and used Viem to cut RPC requests by 40%. I also managed the EC2 deployment and wrote over 20 guides. <a href="/case-studies/meowfi-dapp">Read the case study ↗</a></p>
+          <p>I built the React frontend, moved the app and API into a shared TypeScript workspace, and used Viem to cut RPC requests by 40%. I also managed the EC2 deployment and wrote at least 20 guides. <a href="/case-studies/meowfi-dapp">Read the case study ↗</a></p>
         </details>
         <details name="jobs">
           <summary>
             <strong>Freelance</strong>
-            <span>Full-stack developer</span>
+            <span>Software engineer</span>
             <small>2023 – present</small>
           </summary>
-          <p>I’ve delivered at least five projects for clients, including online stores and dashboards. I work on both sides of the API, from backend services to frontend performance.</p>
+          <p>I’ve built online stores, dashboards and the services behind them for clients since 2023.</p>
         </details>
       </div>
       <p class="footnote">
         <span aria-hidden="true">♫</span>
-        <span>The track on this site plays at 80 BPM. One beat for every <a href="/blog/i-wrote-code-by-hand-then-ai-got-too-good-to-ignore">word I could type in a minute</a>.</span>
+        <span>The song plays at 80 BPM. I used to type <a href="/blog/i-wrote-code-by-hand-then-ai-got-too-good-to-ignore">80 words a minute</a>.</span>
       </p>
     </div>
     <div class="handset">
@@ -41,7 +41,9 @@ import FirstSite from './FirstSite.svelte';
 </section>
 
 <style>
-  .bio { scroll-margin-top: -24px; background: var(--primary); color: #181612; overflow: clip }
+  .bio { scroll-margin-top: -24px; background: var(--banner); color: var(--banner-type); overflow: clip }
+  :global(.dark) h2, :global(.dark) .footnote span:first-child { color: var(--primary) }
+  :global(.dark) a { text-decoration-color: var(--primary) }
   .wrap { display: grid; grid-template-columns: 54% 40%; gap: 6%; align-items: end }
   .copy { align-self: center; padding-block: clamp(60px, 6vw, 112px) }
   h2 { font-size: clamp(4.6rem, 8vw, 9rem); margin-left: -.025em }
@@ -59,7 +61,7 @@ import FirstSite from './FirstSite.svelte';
   a:hover { text-decoration: none }
   :focus-visible { outline-color: currentColor }
   .roles { margin-top: 1rem }
-  details { border-top: 1px solid #18161275 }
+  details { border-top: 1px solid color-mix(in srgb, currentColor 36%, transparent) }
   details p { font-size: clamp(1rem, 1.2vw, 1.35rem); margin-bottom: 1.5rem; max-width: 62ch }
   summary {
     display: grid;
@@ -83,25 +85,30 @@ import FirstSite from './FirstSite.svelte';
     max-width: 47ch;
     margin-top: 3vw;
   }
+  .footnote span:last-child { text-wrap: balance }
   .footnote span:first-child { font-size: 1.7em; line-height: 1 }
   .handset {
     transform-origin: bottom;
-    rotate: -7deg;
-    margin-bottom: -26%; margin-left: 4%;
+    rotate: -6deg;
+    margin-bottom: -22%; margin-left: 7%;
     width: 102%;
-    min-width: 386px;
+    min-width: 0;
   }
   @media(max-width: 1020px) {
-    .wrap { grid-template-columns: 51% 43%; gap: 6% }
-    summary { grid-template-columns: 1fr auto 2rem; row-gap: 4px }
+    :global(.dark) h2, :global(.dark) .footnote span:first-child { color: var(--primary) }
+  :global(.dark) a { text-decoration-color: var(--primary) }
+  .wrap { grid-template-columns: 51% 43%; gap: 6% }
+    summary { grid-template-columns: 1fr auto 1.4rem; row-gap: 4px }
     summary span { grid-column: 1/3 }
     summary::after { grid-row: 1; grid-column: 3 }
     summary small { grid-row: 1; grid-column: 2 }
   }
-  @media(max-width: 810px) {
-    .wrap { display: block }
+  @media(max-width: 880px) {
+    :global(.dark) h2, :global(.dark) .footnote span:first-child { color: var(--primary) }
+  :global(.dark) a { text-decoration-color: var(--primary) }
+  .wrap { display: flow-root }
     .copy { padding-bottom: 8vw }
-    .handset { margin-inline: auto; width: min(94%,460px); left: 8%; position: relative; min-width: 0 }
+    .handset { margin: 0 auto max(-17vw, -90px); width: min(101%,490px); left: 10%; position: relative }
     .story { max-width: 100%; font-size: clamp(1.35rem, 4.5vw, 1.8rem) }
     .footnote { margin-top: 1.5rem }
   }

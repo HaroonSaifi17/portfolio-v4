@@ -65,7 +65,7 @@ function scrollToTop() {
 
   button:hover {
     background: var(--primary);
-    color: #191917;
+    color: var(--primary-foreground);
   }
 
   @media (prefers-reduced-motion: reduce) {

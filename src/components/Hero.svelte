@@ -14,6 +14,20 @@ let machine: HTMLButtonElement;
 let face: HTMLElement;
 let cable: SVGPathElement;
 let equalizer: HTMLElement;
+let keyboard: HTMLElement;
+const letters = 'mohdharoon';
+let lastKey = -1;
+function typeNote(event: KeyboardEvent) {
+  if (!playing || !inView || event.repeat || event.ctrlKey || event.altKey || event.metaKey ||
+      !(event.target instanceof HTMLElement) ||
+      (event.target !== document.body && !event.target.closest('.hero'))) return;
+  const key = event.key.toLowerCase();
+  if (key.length !== 1 || !letters.includes(key)) return;
+  const next = letters.indexOf(key, lastKey + 1);
+  lastKey = next === -1 ? letters.indexOf(key) : next;
+  playKey(keyboard.querySelectorAll('button')[lastKey], lastKey);
+}
+
 
 function playKey(button: HTMLElement, index: number) {
   radio.note(index);
@@ -72,7 +86,11 @@ onMount(() => {
 
 $effect(() => {
   if (reduced || !inView) return;
-  const release = springCord(cable);
+  const release = springCord(cable, position => {
+    if (!playing) return;
+    const index = Math.round(position * 9);
+    playKey(keyboard.querySelectorAll('button')[index], index);
+  });
   const look = (e: PointerEvent) => {
     const x = (e.clientX / innerWidth - 0.5) * 30;
     const y = (e.clientY / innerHeight - 0.6) * 24;
@@ -106,6 +124,8 @@ $effect(() => {
 });
 </script>
 
+<svelte:window onkeydown={typeNote} />
+
 <section class="hero" class:playing aria-label="Introduction">
   <div class="wrap">
     {#snippet word(name: string, start: number)}
@@ -123,13 +143,13 @@ $effect(() => {
 
     <h1 class="display" class:sr-only={playing}><span>Mohd</span> Haroon</h1>
     {#if playing}
-      <div class="keys display" role="group" aria-label="Play along on the letters of my name">
+      <div bind:this={keyboard} class="keys display" role="group" aria-label="Play along by pressing the letters of my name">
         <span>{@render word('Mohd', 0)}</span> {@render word('Haroon', 4)}
       </div>
     {/if}
     <div class="desk">
       <div class="intro">
-        <p>Full-stack developer<br/>based in India.</p>
+        <p>Software engineer<br/>based in India.</p>
         <a class="available eyebrow" href="#contact"><i></i>Available for work</a>
       </div>
 
@@ -153,7 +173,7 @@ $effect(() => {
           aria-pressed={playing}
           onclick={toggle}
         >
-          <img src="/images/radio.webp" alt="A vintage computer wearing orange headphones" width="1254" height="1254" draggable="false" fetchpriority="high" />
+          <img class="radio-art" src="/images/radio.webp" alt="A vintage computer wearing headphones" width="1254" height="1254" draggable="false" fetchpriority="high" />
           <span class="screen" aria-hidden="true">
             <span class="face" bind:this={face}>
               <svg viewBox="0 0 200 152" fill="currentColor">
@@ -257,9 +277,9 @@ $effect(() => {
     display: block;
     width: 9px;
     height: 9px;
-    background: #26ad53;
+    background: var(--primary);
     border-radius: 50%;
-    box-shadow: 0 0 0 4px #26ad5320;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 19%, transparent);
     margin-left: 4px;
   }
   .available:hover { text-decoration: underline; text-underline-offset: 5px }
@@ -291,6 +311,13 @@ $effect(() => {
     z-index: 1;
     border-radius: 35%;
   }
+  :global(.dark) .computer::before {
+    inset: 65% -34% -21%;
+    background: radial-gradient(ellipse, color-mix(in srgb, var(--primary) 21%, transparent), transparent 67%);
+  }
+  :global(.dark) .computer::after { background: #000b }
+  :global(.dark) .cord use:last-child { stroke: color-mix(in srgb, var(--primary) 45%, #989491) }
+  :global(.dark) .cord use:nth-child(5) { stroke: #514d49 }
   .machine img { width: 100%; user-select: none }
   .cord {
     position: absolute;
@@ -315,11 +342,11 @@ $effect(() => {
     display: grid;
     place-items: center;
     inset: 34% 39% 30% 19%;
-    color: #fff5d6;
+    color: var(--phosphor);
     transform: rotate(2.6deg) skewX(-1deg);
     border-radius: 16%;
     overflow: hidden;
-    background: radial-gradient(ellipse, #ffb35a12, transparent 66%);
+    background: radial-gradient(ellipse, color-mix(in srgb, var(--primary) 9%, transparent), transparent 66%);
   }
   .screen::after {
     content: '';
@@ -330,7 +357,7 @@ $effect(() => {
   .face {
     width: 60%;
     transition: transform .28s cubic-bezier(.2,.6,.3,1);
-    filter: drop-shadow(0 0 4px #ffcb7c94);
+    filter: drop-shadow(0 0 4px var(--glow));
   }
   .eyes {
     transform-origin: 50% 31%;
@@ -350,7 +377,7 @@ $effect(() => {
   .bars i {
     flex: 1;
     background: currentColor;
-    box-shadow: 0 0 8px #ffcb7c80;
+    box-shadow: 0 0 8px var(--glow);
     border-radius: 40px;
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -378,6 +405,7 @@ $effect(() => {
     transition: transform .24s;
   }
   .playing .note { top: max(41%, 13cqw) }
+  .note::before { content: ''; position: absolute; inset: -12px -5px }
   .note small { display: block; font: 600 .55em var(--font-sans); letter-spacing: -.03em; margin-top: .4em }
   .sketch {
     position: absolute;
@@ -400,7 +428,7 @@ $effect(() => {
     border: 1px solid;
     transition: background .3s, border-color .3s;
   }
-  .down:hover span { background: var(--primary); color: #181716; border-color: var(--primary) }
+  .down:hover span { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary) }
   .pause {
     position: fixed;
     bottom: 22px;
@@ -409,6 +437,7 @@ $effect(() => {
     border: 1px solid var(--background);
     font-size: .88rem;
   }
+  :global(body:has(.pause) footer) { padding-bottom: max(90px, 4vw) }
   .computer [role="status"] { position: absolute; top: 100%; left: 30% }
   :global(html:not(.js)) .note, :global(html:not(.js)) .local { display:none }
   @media(max-width: 960px) {
@@ -419,11 +448,11 @@ $effect(() => {
   @media (max-width:720px) {
     .wrap { padding-top: 4vw; min-height: min(calc(100svh - var(--nav-height)), 184vw) }
     .desk { margin-top: -4cqw; display: flex; flex-direction: column-reverse; gap: 8cqw }
-    .computer { width: min(71cqw, 45svh); min-width: 57cqw; align-self: flex-start; margin-left: 4cqw }
+    .computer { width: min(70cqw, 45svh); min-width: 57cqw; align-self: flex-start; margin-left: 4cqw }
     .intro { position: static; display: flex; align-items: end; justify-content: space-between; width:100% }
     .intro p { font-size: 5.6cqw }
     .available { font-size: 2.81cqw; gap: .5rem; margin: 0 0 .25rem }
-    .available i { width: 7px; height: 7px; box-shadow: 0 0 0 3px #26ad5320 }
+    .available i { width: 7px; height: 7px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 19%, transparent) }
     .tip { font-size: 4.8cqw; left: 101%; top: 16%; white-space: normal; width: 24cqw; text-align: center }
     .playing .note { top: 43% }
     .note { left: 101%; top: 27%; font-size: 5.7cqw; white-space: normal; width: 24cqw; }
@@ -433,6 +462,24 @@ $effect(() => {
     .down, .local { font-size: clamp(.685rem, 2.6cqw, .75rem); gap: .42rem }
     .local span { padding-left: .45rem }
     .down span { width: 32px; height: 32px }
+  }
+  @media(max-width: 365px) {
+    .down, .local { font-size: 2.95cqw }
+    .local :global(svg) { display: none }
+    .available { gap: .4rem }
+    .intro p { font-size: 5.3cqw }
+  }
+  @media(min-width: 521px) and (max-width: 720px) {
+    .wrap { min-height: auto }
+    .desk { gap: 5cqw }
+    .computer { width: 56cqw; min-width: 0; margin-left: 12cqw }
+    .base { padding-top: 4cqw }
+    .intro p { font-size: 4.8cqw }
+    .available { font-size: 2.35cqw }
+  }
+  @media(min-width: 721px) and (max-width: 1040px) {
+    .tip { left: 110%; top: 9.3cqw; font-size: 2.2cqw }
+    .playing .note { top: max(45%, 14cqw) }
   }
   @media(max-width: 520px) {
     h1:not(.sr-only), .keys { font-size: 36cqw; line-height: .94 }

@@ -1,21 +1,25 @@
 ---
+import type { MarkdownHeading } from 'astro';
 import type { CollectionEntry } from 'astro:content';
 import BackToTop from '../BackToTop.svelte';
 import Footer from '../Footer.svelte';
 import Navbar from '../Navbar.svelte';
 import Publication from './Publication.astro';
+import Contents from './Contents.svelte';
 import ReadingLinks from './ReadingLinks.astro';
 import '../../styles/reading.css';
 
 type Props = CollectionEntry<'blog'>['data'] &
   Partial<CollectionEntry<'case-studies'>['data']> & {
     collection: 'blog' | 'case-studies';
+    headings: MarkdownHeading[];
     slug: string;
     heroSize?: { width: number; height: number };
     readingTimeMinutes: number;
   };
 
 const {
+  headings,
   collection,
   slug,
   title,
@@ -36,6 +40,7 @@ const {
   repoUrl,
 } = Astro.props;
 
+const sections = headings.filter(h => h.depth === 2);
 const blog = collection === 'blog';
 const prefix = blog ? 'blog' : 'case-study';
 const disk =
@@ -60,6 +65,7 @@ const disk =
         <h1 tabindex="-1" transition:name={`${prefix}-title-${slug}`}>{title}</h1>
         {disk && <span aria-hidden="true" class:list={['disk', disk]} style={`view-transition-name: floppy-${slug}`} />}
       </div>
+      <Publication {pubDate} {updatedDate} {prefix} {slug} />
       {
         heroImage && (
           <img
@@ -78,57 +84,32 @@ const disk =
     </header>
 
     <div class="reading-spread">
-      <aside
-        aria-label={blog ? 'Article details' : 'Project details'}
-        class:list={['reading-margin', {
-          'reading-byline': blog && !(updatedDate && updatedDate > pubDate),
-          'reading-project': !blog,
-        }]}
-      >
-        {disk && <span aria-hidden="true" class:list={['disk', disk]} style={`view-transition-name: floppy-${slug}`} />}
-        {blog ? (
-          <Publication {pubDate} {updatedDate} {tags} {prefix} {slug} />
-        ) : (
-          <dl>
-            {category && <div><dt class="eyebrow">Field</dt><dd>{category}</dd></div>}
-            {timeline && <div><dt class="eyebrow">Timeline</dt><dd>{timeline}</dd></div>}
-            {role && <div class="reading-wide"><dt class="eyebrow">Role</dt><dd>{role}</dd></div>}
-            {stack && stack.length > 0 && (
-              <div class="reading-wide">
-                <dt class="eyebrow">Stack</dt>
-                <dd>{stack.join(', ')}</dd>
+      <aside aria-label={blog ? 'Article details' : 'Project details'} class="reading-margin">
+        <Contents client:load {sections} {tags} editUrl={blog ? `https://github.com/HaroonSaifi17/portfolio-v4/edit/master/src/content/blog/${slug}.mdx` : undefined} />
+      </aside>
+      <div class="reading-copy prose prose-lg max-w-none" id="story">
+        {!blog && (
+          <div class="project-info not-prose">
+            <details>
+              <summary class="eyebrow">Project details</summary>
+            </details>
+            <dl>
+              {category && <div><dt>Field</dt><dd>{category}</dd></div>}
+              {timeline && <div><dt>Timeline</dt><dd>{timeline}</dd></div>}
+              {role && <div><dt>Role</dt><dd>{role}</dd></div>}
+              {stack?.length && <div class="stack"><dt>Stack</dt><dd>{stack.join(', ')}</dd></div>}
+            </dl>
+            {(liveUrl || repoUrl) && (
+              <div class="reading-actions">
+                {liveUrl && <a href={liveUrl} target="_blank" rel="noopener noreferrer">Live project ↗</a>}
+                {repoUrl && <a href={repoUrl} target="_blank" rel="noopener noreferrer">Source code ↗</a>}
               </div>
             )}
-          </dl>
+          </div>
         )}
-        <div class="reading-actions">
-          {blog && (
-            <a href={`https://github.com/HaroonSaifi17/portfolio-v4/edit/master/src/content/blog/${slug}.mdx`}
-              target="_blank" rel="noopener noreferrer" title="Suggest an edit on GitHub">
-              Edit post <span aria-hidden="true">↗</span>
-            </a>
-          )}
-          {liveUrl && (
-            <a href={liveUrl} target="_blank" rel="noopener noreferrer">
-              Live project <span aria-hidden="true">↗</span>
-            </a>
-          )}
-          {repoUrl && (
-            <a href={repoUrl} target="_blank" rel="noopener noreferrer">
-              Source code <span aria-hidden="true">↗</span>
-            </a>
-          )}
-        </div>
-      </aside>
-      <div class="reading-copy prose prose-lg max-w-none">
         <slot />
       </div>
     </div>
-    {!blog && (
-      <aside aria-label="Publication details" class="reading-margin reading-colophon">
-        <Publication {pubDate} {updatedDate} {tags} {prefix} {slug} />
-      </aside>
-    )}
   </article>
   <ReadingLinks collection={collection} slug={slug} />
 </main>

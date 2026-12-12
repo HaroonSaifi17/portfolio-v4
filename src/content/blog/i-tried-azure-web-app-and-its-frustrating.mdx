@@ -1,126 +1,56 @@
 ---
-title: "Azure App Service Failure: Portfolio Deployment"
-description: "Learn how an Azure App Service deployment failed silently, the missing wildcard route that triggered it, and the alerting and rollback strategy I now use on every deploy."
-pubDate: "2022-07-08"
-updatedDate: "2024-07-08"
+title: "My portfolio was down the day I applied for internships"
+description: "I spent a day trying to get my Docker image to run on Azure App Service. The clue I missed was an Angular error halfway up the log."
+pubDate: "2024-11-03"
+updatedDate: "2026-12-12"
 heroImage: "/images/azure-thumbnail.webp"
 category: "DevOps"
 tags: ["Azure", "App Service", "DevOps", "Deployment", "Postmortem"]
 ---
 
-import Callout from "../../components/mdx/Callout.astro";
-import Divider from "../../components/mdx/Divider.astro";
-import StepList from "../../components/mdx/StepList.astro";
-import Tldr from "../../components/mdx/Tldr.astro";
-import Faq from "../../components/mdx/Faq.astro";
+There are two commits in my old portfolio called `try to fix crash`. In [the first one](https://github.com/HaroonSaifi17/PortfolioV3/commit/0606eee4f070190f42d1025d9f712ec2c62c0c54), at 1:58 in the morning, I added a blank line to the end of a blog post.
 
-<Tldr>
-I moved my portfolio from Vercel to Azure App Service and a deployment broke silently for an entire day because a wildcard route had been removed. Azure's health check pings a specific route and marks the whole deployment failed if it 404s, even if the container is alive. The fix was the wildcard route, but the real lesson was to wire up deployment alerts and keep a rollback ready before shipping.
-</Tldr>
+That should give you some idea of how well the debugging was going.
 
-## Why Does Azure App Service Mark a Deployment Failed?
+I’d been applying for internships and putting my portfolio URL on every application. It took me a whole day to do the one thing I was hoping somebody on the other end would do. I opened the link.
 
-**Azure App Service marks a deployment failed when its health check route returns anything other than a 200 response.** The container can be running and the home page can be loading, but if the path Azure probes during deployment returns 404, the entire rollout is treated as failed. The error message often points to something unrelated to the actual cause.
+The site was down. I still have no idea how many people saw it like that.
 
-I moved my portfolio from Vercel to Azure. It seemed like a good idea at the time. Here's what happened.
+## Why I moved a perfectly good site
 
-## Why Azure
+Vercel was hosting my portfolio for free. The occasional cold start bothered me, but mostly I had $100 in Azure student credits and wanted to learn how to deploy something myself.
 
-Three reasons:
+So I put my Angular app in a Docker image. GitHub Actions built the image and pushed it to Azure Container Registry. App Service picked it up from there. After a few successful deployments I was quite happy to push a change and get on with my day.
 
-<StepList
-  items={[
-    "Azure Student Credits — $100 free to experiment with",
-    "No cold starts — Vercel's serverless functions had occasional delays",
-    "Learning infrastructure — I wanted to understand deployment beyond 'git push and pray'",
-  ]}
-/>
+When the deployment failed, I didn’t get an email. By the time I checked Azure, this was waiting for me.
 
-## The Setup
+[![App Service log showing error code 4002, the container exiting and an unanswered HTTP ping on port 4000.](/images/azure-error.webp)](/images/azure-error.webp)
 
-The deployment pipeline was straightforward: **Docker** image pushed to **Azure Container Registry (ACR)**, continuously deployed to an **App Service**, triggered by a GitHub Actions workflow on push.
+## What does a missing page have to do with port 4000?
 
-It worked. Builds passed, container ran, site loaded. I moved the DNS and called it done.
+The red line at the bottom said the container hadn’t responded to HTTP pings on port 4000. I could run the image locally. I rebuilt it, pushed it again, tried it on a separate VM and asked people in my college tech society for help. I eventually pointed the domain back to Vercel so at least the link on those applications would work.
 
-<Divider variant="dots" />
+Going through my Git history, I noticed I’d [deleted the wildcard route](https://github.com/HaroonSaifi17/PortfolioV3/commit/1e3749f7b2e899a61ac995f617c508ca7dba6a34). At that point I was frustrated enough to put it back and see what happened.
 
-## The Silent Failure
-
-Then one day, after pushing changes, the deployment broke. I didn't notice for **an entire day** — the Docker image built and ran fine locally, and previous deployments had always worked.
-
-<Callout type="warn" title="The worst part">
-  That same day, I had applied to multiple internships and included my portfolio
-  URL in every application. Recruiters were clicking through to a broken site.
-</Callout>
-
-When I finally checked the live URL, the site was down. No email notification from Azure. No alert. Just a silent failure.
-
-## Troubleshooting
-
-I tried the obvious things:
-
-- Rebuilt and re-pushed the image to ACR
-- Tested the container on a separate VM — **it worked fine**
-- Asked my college tech society for help
-- Read through Azure's documentation
-
-Nothing worked. The error messages were vague and unhelpful. I temporarily pointed the DNS back to Vercel just to have a live site.
-
-<Divider variant="zigzag" />
-
-## The Actual Cause
-
-After digging through my Git history, I found it: I had removed a **wildcard route** that redirected unmatched paths to an error page.
-
-```ts
+```ts title="src/app/app.routes.ts"
 {
-   path: "**", // Wildcard route
-   redirectTo: "error",
+  path: '**',
+  loadComponent: () =>
+    import('./layout/not-found/not-found.component')
+      .then(m => m.NotFoundComponent),
 }
 ```
 
-Azure's deployment health check pings a specific route to verify the app is running. When that route returned nothing (because the wildcard was gone), Azure marked the entire deployment as **failed** — even though the container was running and the home page was fine.
+That was [the second commit](https://github.com/HaroonSaifi17/PortfolioV3/commit/546c49501fbbba7f03cd18911359afc62ebdb706). The deployment worked. My entire error page at the time was the Angular starter text, `not-found works!`
 
-<Callout type="note">
-  Azure doesn't just check if the container is alive. It checks if a specific
-  HTTP route responds. If that route 404s, the deployment is marked as failed.
-  This behavior wasn't clearly documented anywhere I could find at the time.
-</Callout>
+## The useful line was further up
 
-Re-adding the wildcard route fixed everything instantly.
+Look above the red lines in the screenshot. There’s a little `code: 4002` at the end of a stack trace. In [Angular’s router](https://github.com/angular/angular/blob/main/packages/router/src/errors.ts), 4002 means `NO_MATCH`.
 
-<Divider variant="wave" />
+That matters because this version of my portfolio [rendered Angular on the server](https://github.com/HaroonSaifi17/PortfolioV3/blob/1e3749f7b2e899a61ac995f617c508ca7dba6a34/server.ts). A request for a URL I hadn’t defined could reach the Angular router before anyone opened the site in a browser. I’d removed the only route that handled those URLs.
 
-## Takeaways
+I suspect a startup request hit one of them. The log shows the container exiting, but it doesn’t tell me which URL Azure requested. I got too specific about that in an earlier version of this post. App Service’s [startup ping](https://learn.microsoft.com/en-us/azure/app-service/reference-app-settings#app-environment) accepts even a 404 by default. A container that exits before it can send a response is a different problem.
 
-- **Set up deployment alerts.** Don't rely on manually checking the live URL.
-- **Azure's health checks are opinionated.** Your container running is not enough — specific routes need to respond.
-- **Error messages lie.** The Azure error pointed to something completely unrelated to the actual cause.
-- **Always have a rollback plan.** Keeping the Vercel deployment ready saved me from extended downtime.
+If I were debugging this again, I’d try a made-up URL on the local container and watch the server log. I’d also put an alert on the public URL and keep the old deployment within reach.
 
-This was frustrating, but it taught me more about deployment infrastructure than any tutorial could. Sometimes the best learning comes from things breaking at the worst possible time.
-
-<Faq
-  items={[
-    {
-      q: "How do I fix a failed Azure App Service deployment?",
-      a: "Check the deployment logs in the Azure portal, then verify that the route Azure's health check pings returns a 200. A common cause is a missing wildcard route or a 404 on the path the platform probes. Fix the route, redeploy, and confirm the health check passes."
-    },
-    {
-      q: "Why does Azure App Service mark a deployment as failed when the container is running?",
-      a: "Azure does not just check that the container is alive. It pings a specific HTTP route and marks the rollout failed if that route does not return 200. The home page can be fine while the probed route 404s, which is why these failures are easy to miss."
-    },
-    {
-      q: "How do I set up deployment alerts for Azure App Service?",
-      a: "Wire Azure Monitor alerts on the deployment status metric and on HTTP 5xx rates, plus an availability test on the health check route. Push those to email, Slack, or PagerDuty so a silent failure is loud within minutes, not discovered the next day."
-    },
-    {
-      q: "What is the safest way to roll back a failed Azure deployment?",
-      a: "Keep the previous image tagged in Azure Container Registry and redeploy the prior tag through the same GitHub Actions pipeline. For App Service, slot swaps or re-deploying the last known good image are both faster than fixing forward under pressure."
-    },
-    {
-      q: "Should I move a portfolio from Vercel to Azure App Service?",
-      a: "Only if you specifically want to learn Azure infrastructure or you have a workload that needs a long-running container. For static and JAMStack portfolios, Vercel is faster, simpler, and its build and deploy flow is far more forgiving than App Service health checks."
-    }
-  ]}
-/>
+What still bothers me is that I had a working copy on Vercel the whole time. I could’ve switched back as soon as the deployment failed, if only I’d known.

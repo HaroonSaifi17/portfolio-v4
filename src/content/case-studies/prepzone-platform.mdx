@@ -1,10 +1,10 @@
 ---
-title: "PrepZone Angular Platform"
-description: "Learn how I built PrepZone, an Angular and Express EdTech platform. Covers Google OAuth, timed mock tests, analytics architecture, and admin operations tooling."
+title: "PrepZone Platform"
+description: "I built a mock test platform for JEE and NEET students. Nearly six months after I marked it complete, I was back in both repos fixing the same bug."
 pubDate: "2025-02-12"
-updatedDate: "2026-03-19"
-role: "Full-Stack Developer (Solo)"
-timeline: "Jun 2023 — Dec 2024"
+updatedDate: "2026-12-12"
+role: "Solo developer"
+timeline: "Jun 2023 to Dec 2024"
 category: "EdTech"
 stack:
   - Angular
@@ -23,134 +23,50 @@ liveUrl: "https://prepzone.haroonsaifi.dev"
 tags: ["Angular", "EdTech", "Case Study", "Full Stack", "System Design"]
 ---
 
-import Tldr from '../../components/mdx/Tldr.astro';
-import Faq from '../../components/mdx/Faq.astro';
+On 2 December 2023, I pushed a commit called `completed whole project` to [the Angular app](https://github.com/HaroonSaifi17/PrepZone/commit/cb53c9cdabd19aa19a8d2f6db97ad59f4a680623). I used the exact same message for [the API](https://github.com/HaroonSaifi17/PrepZoneApi/commit/3a5b871b308ea46924466e777fb52e6d23186115).
 
-<Tldr>
-PrepZone is a full-stack JEE and NEET assessment platform built solo with Angular, Express, and MongoDB. It includes Google OAuth for students, JWT-protected admin tooling, exam-aware test generation with mixed question formats, deterministic scoring, and a Chart.js analytics layer for both students and admins. Shipped in 175 commits across two repositories and served real students in production.
-</Tldr>
+In May 2024, I pushed another matching pair. This time the message was `Fix test generation bug`.
 
-## What Is PrepZone?
+## My first big Angular project
 
-**PrepZone** is a full-stack EdTech assessment platform for JEE and NEET preparation I built as a solo full-stack project. It combines an Angular student app, an Angular admin app, and an Express + MongoDB backend with Google OAuth, mixed-format test generation, deterministic scoring, and a Chart.js analytics dashboard used by both students and admins.
+A friend pitched me an idea for a startup while I was learning Angular. Students preparing for JEE and NEET could take a timed mock test, get their marks as soon as they submitted it and go back through every question they got wrong.
 
-## Project Overview
+I was [rebuilding my portfolio in Angular](/blog/how-i-start-my-journey) at the time. Now I had two sets of people to build for. Somebody had to put those questions into the system before a student could answer them.
 
-PrepZone is a full-stack assessment platform for JEE/NEET preparation. It includes student authentication, test-taking flows, result analysis, notes distribution, and a full admin panel for question and paper management.
+I built both sides of [PrepZone](https://prepzone.haroonsaifi.dev) myself. I learned Express along the way and rewrote the backend several times.
 
-This was my first large Angular project and my first end-to-end product where I owned both frontend and backend architecture.
-
-## Product Walkthrough
-
-<video controls playsinline preload="metadata" class="w-full rounded-xl border-4 border-foreground bg-black">
+<video controls playsinline preload="metadata" aria-label="PrepZone product walkthrough">
   <source src="/images/prepzone-h264.mp4" type="video/mp4" />
   <source src="/images/prepzone.webm" type="video/webm" />
   Your browser does not support this video format.
 </video>
 
-## Links
+## Putting a paper together
 
-- Live product: [prepzone.haroonsaifi.dev](https://prepzone.haroonsaifi.dev)
-- Frontend repository: [github.com/HaroonSaifi17/PrepZone](https://github.com/HaroonSaifi17/PrepZone)
-- Backend repository: [github.com/HaroonSaifi17/PrepZoneApi](https://github.com/HaroonSaifi17/PrepZoneApi)
+The question bank grew to over 700 questions. I gave admins a way to upload diagrams and preview equations with MathJax as they typed. Students saw the same formatting when they took a test and when they reviewed their answers. I also built a searchable library for the PDF notes the admins uploaded.
 
-## What I Built
+An admin could write a paper by hand or generate one from the bank. Say I wanted a JEE paper with 60 multiple-choice questions and 30 numerical questions. I needed 20 of the first kind and 10 of the second **in each subject**.
 
-- Student app with protected routes for dashboard, tests, results, notes, and profile/settings.
-- Admin app with protected routes for adding questions, generating papers, reviewing attempts, uploading PDFs, and viewing platform stats.
-- API service layer for auth, exam/test lifecycle, scoring, result retrieval, notes, and dashboard analytics.
-- Authentication system using Google OAuth for students and JWT-protected admin access.
+I kept separate MongoDB collections for each subject and question type. For each section, I used `$match` to filter by difficulty and `$sample` to pick the right number of questions. I saved the question IDs and the answer key in the same order.
 
-## Core Engineering Challenges
+## What the All button sent
 
-1. **Multi-exam data modeling:** JEE and NEET have different subject combinations and question patterns.
-2. **Test generation at scale:** Each paper needed difficulty-filtered randomization while keeping subject structure intact.
-3. **Result correctness and analytics:** Scores, accuracy, time metrics, and per-subject performance had to be computed consistently for both student and admin views.
-4. **Operational tooling:** Non-technical admins needed reliable workflows for uploading questions, creating tests, and managing notes.
+The admin form had a button labelled **All**. For JEE, clicking it set the subject list to `["math", "physics", "chemistry"]`. For NEET, biology took the place of maths.
 
-## Engineering Solutions
+I was building the query string by adding that array to a string. JavaScript turned it into `math,physics,chemistry`. Meanwhile, the API was checking whether the value was literally `"all"`.
 
-### 1) Full-Stack Module Architecture
+So the API skipped the branch that built a full paper. I’d written both ends.
 
-On the frontend, I used Angular lazy-loaded modules for major areas (`student` and `admin`) and route guards for both user roles. On the backend, I split concerns by router (`/login`, `/student`, `/admin`, `/notes`) with dedicated models for tests, students, questions, and documents.
+On 25 May 2024, I changed [the Angular form](https://github.com/HaroonSaifi17/PrepZone/commit/927c871368108d9253c1a783121c9c30f652a243) to send the list with `JSON.stringify`. Less than two minutes later, I committed [the corresponding change in Express](https://github.com/HaroonSaifi17/PrepZoneApi/commit/f16e2d825ab2882f860f7771ce86b0d986731800) to parse it.
 
-### 2) Exam-Aware Test Generation Engine
+That still left the check for `"all"`. I changed it in [a third commit](https://github.com/HaroonSaifi17/PrepZoneApi/commit/e67ad1c98bc76254512cab292a10262293475a78), which I called `minor typo fix`. The API eventually used the length of the list to tell a single-subject test from a full paper.
 
-The admin `GeneratePaper` flow builds papers from subject-specific collections using MongoDB aggregation sampling by difficulty.
+## Going back through a test
 
-- Separate models support both multiple-choice and numerical formats.
-- JEE papers can include mixed question types (MCQ + numerical).
-- Metadata such as subject arrays, question IDs, correct answers, and test format are persisted for deterministic evaluation.
+Students signed in with Google through Passport. When they submitted a paper, the API compared their answers with the saved key. A correct answer earned four marks, a wrong one cost one, and a skipped question earned zero.
 
-### 3) Deterministic Scoring and Feedback
+That last distinction mattered. Two students could get the same number of questions right and finish with different scores. I used Chart.js to show correct, incorrect and unattempted questions separately, alongside the time taken and a breakdown by subject. The saved IDs let students open the original questions and compare their answers with the key. Admins could review individual attempts too.
 
-The student result pipeline computes:
+By December 2024, I’d moved the API to TypeScript. Looking back, the first test I’d write for that form is a small one. Pick **All**, generate a paper, then check which subjects actually came back.
 
-- correct/wrong/unanswered counts,
-- negative-marking based score (`+4/-1`),
-- subject-level stats,
-- time-per-test tracking,
-- historical aggregates for top and average marks.
-
-Frontend result pages reconstruct each attempt question-by-question and visualize outcomes using Chart.js donut charts and subject breakdowns.
-
-### 4) Authentication and Access Control
-
-- Students authenticate with Google OAuth (Passport strategy), receive JWT tokens, and are redirected back into the Angular app through a callback route.
-- Admin flows use separate local auth + admin JWT strategy.
-- Route guards in Angular and JWT middleware in Express enforce role-specific access boundaries.
-
-### 5) Content and Operations Layer
-
-- Admins can upload question images and PDF notes via Multer-based file handling.
-- Notes are searchable and paginated for students.
-- Admin dashboards aggregate question-bank coverage and student ranking/attempt summaries.
-
-### 6) Rendering and UX for Technical Content
-
-For exam questions containing formulas and symbols, the frontend uses MathJax integration to render expressions cleanly in test and result views.
-
-## Build Timeline (From Git History)
-
-- **Jun-Aug 2023:** Core platform foundation, auth, student test engine, result flows, and admin basics.
-- **Oct-Dec 2023:** Major UI redesigns, home page overhaul, contact flow, notes tooling, admin dashboard, and project completion milestone.
-- **Jan-May 2024:** Validation, route-guard improvements, image optimization, SEO/performance passes, and test-generation bug fixes.
-- **Sep-Dec 2024:** Deployment updates, URL fixes, backend TypeScript migration, and Vercel hardening.
-
-Across both repositories, I shipped **175 commits** (`107` frontend + `68` backend), which captures the full evolution from early prototype to production deployment.
-
-## Results and Impact
-
-- Built a complete dual-surface product (student + admin) with one shared backend.
-- Established a maintainable domain model for multi-exam question banks and mixed test formats.
-- Delivered robust authentication and role-based route protection without adding external auth providers beyond Google OAuth.
-- Created reusable test/result logic that powers both student self-review and admin oversight views.
-
-## What This Project Taught Me
-
-PrepZone was the project where I learned how to think in systems, not just screens. I had to connect UX, exam logic, data models, auth, and operations into one coherent architecture. That experience directly shaped how I approach larger production systems now.
-
-<Faq
-  items={[
-    {
-      q: "What is PrepZone?",
-      a: "PrepZone is a full-stack EdTech assessment platform for JEE and NEET preparation built solo with Angular, Express, and MongoDB. It includes a student app, an admin app, Google OAuth authentication, exam-aware test generation, and a Chart.js analytics dashboard."
-    },
-    {
-      q: "How does PrepZone generate mock tests?",
-      a: "The admin Generate Paper flow uses MongoDB aggregation to sample questions by difficulty from subject-specific collections. JEE supports mixed MCQ and numerical questions. Metadata such as subject arrays, question IDs, correct answers, and test format are persisted for deterministic evaluation."
-    },
-    {
-      q: "How is PrepZone scoring calculated?",
-      a: "The student result pipeline computes correct, wrong, and unanswered counts, a +4 or -1 negative-marking score, subject-level stats, time per test, and historical aggregates for top and average marks. Frontend result pages reconstruct each attempt question by question and visualize outcomes with Chart.js."
-    },
-    {
-      q: "How does PrepZone handle authentication and roles?",
-      a: "Students authenticate with Google OAuth via Passport and receive JWT tokens that the Angular app uses through a callback route. Admins use a separate local auth flow with admin JWTs. Angular route guards and Express JWT middleware enforce role boundaries for both surfaces."
-    },
-    {
-      q: "What tech stack does PrepZone use?",
-      a: "Angular with TypeScript and RxJS on the frontend, Node.js with Express on the backend, MongoDB for storage, Passport.js for Google OAuth, JWT for protected routes, Multer for file uploads, Chart.js for analytics, and MathJax for rendering exam formulas."
-    }
-  ]}
-/>
+The history is split across [107 frontend commits](https://github.com/HaroonSaifi17/PrepZone) and [68 backend commits](https://github.com/HaroonSaifi17/PrepZoneApi).

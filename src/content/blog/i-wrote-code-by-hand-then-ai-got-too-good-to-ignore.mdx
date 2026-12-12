@@ -1,78 +1,51 @@
 ---
-title: "I Wrote Code by Hand. Then AI Got Too Good to Ignore."
-description: "How my coding workflow evolved from a hand-built Neovim setup to an agentic AI workflow, why I switched, the hidden costs of AI tools, and what it means for junior developers."
+title: "I wrote code by hand. Then AI got too good to ignore."
+description: "OpenCode gets half my terminal now. I recorded how I use it alongside Neovim and tmux, and wrote about what it costs on a student budget."
 pubDate: "2026-05-02"
+updatedDate: "2026-12-12"
 category: "AI"
 tags: ["ai", "workflow", "dev"]
 ---
 
 import VideoEmbed from "../../components/mdx/VideoEmbed.astro";
-import Tldr from "../../components/mdx/Tldr.astro";
-import Faq from "../../components/mdx/Faq.astro";
 
-<Tldr>
-I coded by hand in Neovim for years because AI tools were not good enough to justify the cost. In early 2026, Opus 4.5 and GPT-5.3 Codex crossed the line: they could reason about architecture, ship multi-file features, and produce decent UI. I switched to an agentic workflow with OpenCode, custom MCPs, and a sessionizer script. The trade-off is real: agentic work burns $15+ per session, which is fine for engineers with company budgets and brutal for students and freshers.
-</Tldr>
+I got my typing speed up to 80 words per minute because I wanted to write code faster.
 
-I started in 2021, when AI was just background noise. I built things by hand, learned through Google and documentation, and took pride in knowing exactly what every line did. Then the models jumped, and I had to rethink everything.
+Now I spend a good part of my day reading code I didn’t type.
 
-## The early days
+In July 2025 I wrote [a whole post about why I was sticking with Neovim](/blog/my-neovim-journey) while everyone was talking about Cursor. I’d been using GitHub Copilot since 2023. As far as I was concerned, autocomplete was about as much help as I wanted.
 
-Back then there was no shortcut that actually worked. I wrote most of my code by hand, dug through official docs, and figured things out the slow way. I took that seriously. I built a custom Neovim setup with multiple LSPs and inlay hints, tuned my workflow until it felt fast, and got my typing speed to 80 WPM because the keyboard was my primary tool and I wanted to use it well.
+I was wrong.
 
-None of that felt like extra work at the time. It felt like actually knowing what you were doing.
+I’m still using Neovim, though.
 
-## Vibe coding arrived
+## What changed my mind
 
-By 2025 everyone was talking about vibe coding. Describe what you want, let the model write it, keep prompting until it works. I tried it. It handled obvious, repetitive stuff well enough. But it consistently fell apart on two things: design and anything with real complexity under the hood. The code it produced for non-trivial problems looked like it had been written by several junior developers who had never spoken to each other.
+When I started learning to code, I’d Google something, read the docs, try it out and go back to Google when it didn’t work. I enjoyed doing that. I spent hours on my editor alone, getting the language servers working and setting up inlay hints so I could see the inferred types right there in the code.
 
-I even wrote a post around that time about why Cursor was cool but I was sticking with Neovim. I meant it.
+So when people started talking about vibe coding in 2025, I tried it, but I didn’t see much reason to change my setup. It was fine for the repetitive stuff. I rarely liked the UI it gave me. Once a feature involved changes across several files, the code looked like it had been written by several developers who’d never spoken to each other.
 
-> I was wrong.
+Early this year I tried [Claude Opus 4.5](https://www.anthropic.com/news/claude-opus-4-5) and [GPT-5.3-Codex](https://openai.com/index/introducing-gpt-5-3-codex/). I could discuss where a feature belonged in the project, let the model make the changes and actually keep most of what it wrote. Even the UI was getting decent.
 
-## The leap happened
+I built the May 2026 version of this portfolio with OpenCode and Opus 4.6. Big black type, thick borders, orange accents. I liked the clean brutalist look. I thought you’d have a hard time telling how I’d built it unless you’d used the model enough to recognise the layouts it kept picking.
 
-In the first quarter of 2026, the models made a real jump. I tried Opus 4.5 and GPT-5.3 Codex and they were doing things that earlier models simply could not. Decent UI output. Actual architectural reasoning. Complex multi-file tasks that held together. The argument for staying on Neovim as a point of principle stopped making sense.
+That last part bothers me a little. I want my portfolio to stand out, and I can already recognise the model’s taste in it.
 
-So I changed. I built an agentic workflow around OpenCode, custom context, MCPs, and model-specific prompting for different kinds of tasks. Today I write most of my code with AI assistance, not because I cannot write it myself, but because AI can do it faster and I would rather spend that time on problems that still need me to actually think.
+## How I work now
 
-## The cost nobody talks about
+<VideoEmbed src="/videos/workflow.mp4" title="Switching projects in Kitty with tmux, OpenCode and Neovim" />
 
-When you see someone on X or LinkedIn claiming they built 10 products with AI and implying you can do the same, the math does not hold up. Real agentic work burns tokens fast. A single debugging session on a long codebase, running OpenCode through multiple iterations, or just chasing a bug across files can easily cost $15 or more in one sitting at API pricing. That is not an edge case, that is just how these workflows operate.
+I run Omarchy with Hyprland. I keep Kitty on the first workspace and the Zen browser on the second. One workspace switch takes me from the terminal to the docs and a preview of whatever I’m building.
 
-As a fresher or student you cannot spend tokens the way people with company cards or VC backing can. Even the $20 subscription plans, which are already a stretch, burn through faster than you expect the moment you start doing anything serious. And the cutting-edge models that actually make the difference are priced completely out of reach. Opus 4.7 on API is not a student budget decision, it is not a decision at all.
+Every project gets a tmux session. OpenCode takes up the left half of the terminal. I give it the relevant project context, connect the tools I need through MCP and adjust how I describe the task depending on the model. On the top right I’ve got Neovim open to review the changes and edit the bits I want to handle myself. The dev server runs below it.
 
-Free tiers exist and some are usable, but there is a hard ceiling on what you can build with them, and hitting that ceiling mid-project is not a minor inconvenience. The people building the most impressive things with AI right now are often the people with the budget to do so, and the content they produce almost never acknowledges that gap.
+My favourite part of this setup is still a little Bash script.
 
-## Skill alone does not stand out anymore
+If I’m in the middle of one project and want to check something in another, I press `Ctrl+F` in Kitty. An `fzf` picker opens over the terminal. I pick the directory and I’m back in that project’s tmux session, with my editor and dev server wherever I left them.
 
-Here is the part that genuinely bothers me. A few years ago there was a clear difference between a profile that showed real technical depth and one that did not. That gap is compressing fast. A developer with decent product sense and a few polished side projects can now produce a profile that reads very similarly to someone who spent years building foundational knowledge. The surface looks the same.
-
-The deeper problem is that becoming a genuinely skilled developer used to be purely a game of hard work and time. Now it is also a function of budget and hardware. The dev with the expensive API access, the $200 plan, and a machine that can run local models has a real compounding advantage that has nothing to do with talent.
-
-And the job market increasingly runs on referrals, not cold applications. Network matters more than it ever did. For someone like me, a final-year ECE student with real project depth and a strong GitHub history, the path to standing out is no longer just about being technically better. It requires being visible to the right people, which is a different skill set entirely, and one the industry is not being upfront about.
-
-The tools have changed. Access to them is still unequal. And the hiring market has not caught up to the narrative that skill alone moves the needle.
-
-## My workflow
-
-Here is a walkthrough of how I actually work day to day.
-
-<VideoEmbed src="/videos/workflow.mp4" title="My dev workflow walkthrough" />
-
-I run Omarchy on Hyprland with two workspaces. Workspace 1 is Kitty with everything terminal-based inside it. Workspace 2 is the Zen browser for docs and previews. Switching between them is instant and the separation means I never lose context.
-
-Inside Kitty, every project gets its own tmux session with three panes:
-
-- **Left** — OpenCode running the agentic workflow, full project context loaded, MCPs active
-- **Top right** — Neovim for reviewing what the AI produced and making precise edits
-- **Bottom right** — the dev server so I can see the result running immediately
-
-The part that ties it all together is a sessionizer script bound to `Ctrl + F` inside Kitty. It opens fzf over my home, config, and Work directories. I pick a project, and tmux either attaches to an existing session or creates a new one. I can have multiple projects open at the same time and hop between them in under a second.
+I keep the script at `~/tmux-sessionizer`.
 
 ```bash
-# ~/tmux-sessionizer
-
 #!/usr/bin/env bash
 if [[ $# -eq 1 ]]; then
   selected=$1
@@ -100,19 +73,17 @@ if ! tmux has-session -t="$selected_name" 2>/dev/null; then
 fi
 
 if [[ -n $TMUX ]]; then
-  tmux switch-client -t="$selected_name"
+  tmux switch-client -t "$selected_name"
 else
-  tmux attach-session -t="$selected_name"
+  tmux attach-session -t "$selected_name"
 fi
 ```
 
-The logic is simple. Pass a path directly and it uses that. Otherwise fzf opens and you pick. It checks if a session already exists for that project, creates one if not, then switches into it. Every project name becomes a clean session name with dots converted to underscores.
+You can also pass it a directory and skip the picker. It creates a session the first time you open a project. I arrange the panes myself. The script uses the directory name for the session, so watch out if you have two projects with the same name.
 
-Kitty launches the sessionizer as an overlay so it appears on top of whatever pane you are in, you pick the project, and it disappears.
+This is the relevant bit of my `~/.config/kitty/kitty.conf`. The first line opens the picker as an overlay.
 
 ```bash
-# Relevant lines from ~/.config/kitty/kitty.conf
-
 map ctrl+f launch --cwd=current --type=overlay ~/tmux-sessionizer
 
 font_family           JetBrainsMono Nerd Font
@@ -126,35 +97,18 @@ tab_bar_style         powerline
 tab_powerline_style   slanted
 ```
 
-## Where I am now
+## How much did you spend on tokens?
 
-The workflow is faster than anything I had before. OpenCode handles the bulk of implementation, Neovim is where I review and make precise edits, and the sessionizer means I never lose context when jumping between projects. The keyboard-first setup I built in 2021 is still there underneath it, just augmented.
+Whenever I see somebody on X or LinkedIn saying they built ten products with AI, that’s the first thing I want to ask them.
 
-The portfolio hosting this blog was vibe-coded—or agentically coded—using OpenCode with the Opus 4.6 model. It is as good as any hand-crafted site; you can't even tell the difference unless you know exactly which model leans toward which design templates, as this one naturally goes for a good, clean brutalist look. That is not me underselling hand-coding, that is me being honest about where the models actually are right now.
+Take one bug that spans several files. OpenCode reads the files, tries a fix, runs the tests and gets a long error back. A few more rounds of that with Opus and a single session can cost $15 or more at API rates. That’s my estimate for a long debugging session. The bill depends on the model and how much of the input gets cached.
 
-I am still in college, still figuring out the job market, and still building with whatever budget I have available. The tools have changed significantly. My understanding of why things work has not, and I think that is the part that is hardest to shortcut.
+I’m writing this in May 2026, in my final year of ECE. Even a $20 monthly subscription is a stretch for me. Hitting a usage limit halfway through fixing that bug is frustrating enough to make a $200 plan look very attractive for about two seconds. And paying for Opus 4.7 through the API every day is out of the question.
 
-<Faq
-  items={[
-    {
-      q: "Should junior developers use AI coding tools?",
-      a: "Yes, but treat them as a fast junior you have to supervise. Use them to ship faster, but keep reviewing the output critically. The fundamentals still matter: if you cannot catch AI mistakes, you cannot tell good output from bad output."
-    },
-    {
-      q: "How much does an agentic AI coding workflow cost?",
-      a: "Real agentic work burns $15 or more in API spend per long debugging session. The $20 subscriptions stretch for a week of light use and disappear the moment you start chasing a real bug across a long codebase with multiple iterations."
-    },
-    {
-      q: "What is the best AI model for coding in 2026?",
-      a: "Opus 4.5 and GPT-5.3 Codex are the first models strong enough to reason about architecture and ship multi-file features without falling apart. Earlier models were useful for boilerplate only and consistently failed on design and complex systems."
-    },
-    {
-      q: "Do I still need to learn to code by hand if I use AI agents?",
-      a: "Yes. The skill that compounds is the ability to read AI output and decide what is right, what is wrong, and what is missing. That judgment comes from writing bad code yourself first. Without it, you cannot supervise the agent."
-    },
-    {
-      q: "How do you switch between projects quickly in a terminal-first workflow?",
-      a: "Use a sessionizer script bound to a hotkey (Ctrl+F in my setup) that opens fzf over your project directories, creates a tmux session for the project if one does not exist, and switches into it. Projects stay isolated, context stays loaded, and switching takes under a second."
-    }
-  ]}
-/>
+Free tiers help. Running a capable model locally also sounds great, provided you already own a machine that can handle it. I [started coding on an Android phone](/blog/how-i-start-my-journey). I know how much that “provided” matters.
+
+I’m also [looking for my first full-time job](/blog/being-a-full-stack-developer-in-2026-as-a-fresher). I used to think a few good projects on my GitHub would make it obvious how much work I’d put into learning all this. Now I look at my own portfolio and wonder how much anyone could tell from the finished site. Getting someone to spend a few minutes talking to me about the code seems a lot more important. That’s where knowing people and getting a referral can make a difference.
+
+I use AI for most of my implementation work now. I still worry about depending on it too much while you’re learning, which was the part of that Neovim post I meant the most.
+
+I liked knowing what every line of my code did. These days it takes a fair bit of reading to keep it that way.

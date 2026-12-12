@@ -1,6 +1,6 @@
 // Sample the illustrated cord in its resting pose. Neighbouring offsets are
 // coupled, so a nudge travels down the cable without unwinding the loop.
-export function springCord(path: SVGPathElement) {
+export function springCord(path: SVGPathElement, onPluck: (position: number) => void) {
   const view = path.ownerSVGElement;
   const original = path.getAttribute('d') ?? '';
   if (!view || !original) return () => {};
@@ -102,13 +102,18 @@ export function springCord(path: SVGPathElement) {
   }
 
   function release(event: PointerEvent) {
-    if (event.pointerId === grip?.pointer) grip = undefined;
+    if (event.pointerId !== grip?.pointer) return;
+    if (event.type === 'pointerup' && Math.abs(grip.y - nodes[grip.node].y) > 14) {
+      onPluck(grip.node / last);
+    }
+    grip = undefined;
   }
 
   const events = new AbortController();
   const options = { signal: events.signal };
   view.addEventListener('pointermove', interact, options);
   view.addEventListener('pointerdown', interact, options);
+  view.addEventListener('pointerup', release, options);
   view.addEventListener('lostpointercapture', release, options);
   return () => {
     events.abort();

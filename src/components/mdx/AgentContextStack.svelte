@@ -2,8 +2,8 @@
 const layers = [
   ['System prompt', 'Base model instructions and core constraints'],
   ['Harness & tools', 'Platform instructions (Claude Code, Cursor)'],
-  ['MCP definitions', 'Full schemas for connected external tools'],
-  ['AGENTS.md', 'Project context and automated rules'],
+  ['MCP definitions', 'Schemas for tools the harness has loaded'],
+  ['AGENTS.md', 'Project conventions and instructions'],
   ['Skill instructions', 'Task-specific guidelines and styling rules'],
   ['Your prompt', 'The actual thing you typed'],
 ];
@@ -12,7 +12,7 @@ const layers = [
 <figure class="not-prose diagram">
   <figcaption>
     <strong>The agent context stack</strong>
-    Six layers of instructions compete before your prompt even reaches the model.
+    What a coding agent might receive in a single request.
   </figcaption>
   <ol>
     {#each layers as [label, explanation], index}
@@ -26,7 +26,7 @@ const layers = [
   <div class="conclusion">
     <span aria-hidden="true">↓</span>
     <b>The LLM</b>
-    <span>Struggling with its attention budget</span>
+    <span>Processes this context and chooses a next step</span>
   </div>
 </figure>
 

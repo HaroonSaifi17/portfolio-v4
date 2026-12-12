@@ -14,21 +14,21 @@ const setups = [
       'Calendar',
       'Sentry',
     ],
-    detail: '10 servers continuously injecting entire schemas.',
+    detail: 'This setup loads schemas from all ten servers up front.',
   },
   {
     title: 'Focused setup',
     tools: ['GitHub', 'Bash'],
     detail:
-      'Only loads the definitions needed for the task. Other servers stay disconnected.',
+      'This setup gives the agent GitHub access and a local shell.',
   },
 ];
 </script>
 
 <figure class="not-prose diagram">
   <figcaption>
-    <strong>MCP tool overload vs. focused setup</strong>
-    Loading everything ruins the attention budget.
+    <strong>One task, two ways of loading tools</strong>
+    The agent needs to read a GitHub issue and search the local code.
   </figcaption>
   <div class="comparison">
     {#each setups as {title, tools, detail}}

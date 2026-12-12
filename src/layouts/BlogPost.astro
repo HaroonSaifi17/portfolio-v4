@@ -1,9 +1,11 @@
 ---
+import type { MarkdownHeading } from 'astro';
 import type { CollectionEntry } from 'astro:content';
 import Layout from './Layout.astro';
 import Article from '../components/mdx/Article.astro';
 
 type Props = CollectionEntry<'blog'>['data'] & {
+  headings: MarkdownHeading[];
   slug: string;
   wordCount: number;
   readingTimeMinutes: number;

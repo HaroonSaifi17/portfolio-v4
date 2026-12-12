@@ -1,7 +1,8 @@
 import { getCollection } from 'astro:content';
 
-export const tagSlug = (tag: string) =>
-  tag.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+import { tagSlug } from './tagSlug';
+
+export { tagSlug };
 
 export async function getTopics() {
   const articles = [

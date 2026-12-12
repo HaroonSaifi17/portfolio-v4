@@ -1,0 +1,38 @@
+---
+// Map saturated plastic to the chosen pigment without recolouring the light
+// on the case. Equal RGB inputs (grey, chrome and lettering) stay neutral.
+const pigments = {
+  cobalt: [.19, .42, 1],
+  forest: [.04, .78, .51],
+  amber: [1, .68, .03],
+};
+const tint = (rgb: number[]) => rgb.map(c => [c, 0, 1 - c, 0, 0]).flat().join(' ') + ' 0 0 0 1 0';
+---
+<svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none">
+  <defs>
+    {Object.entries(pigments).map(([name, rgb]) => (
+      <>
+        <filter id={`headset-${name}`} color-interpolation-filters="sRGB">
+          <feColorMatrix in="SourceGraphic" result="mask"
+            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4 -4 0 0 -.43" />
+          <feColorMatrix in="SourceGraphic" values={tint(rgb)} />
+          <feComposite in2="mask" operator="in" />
+          <feComposite in2="SourceGraphic" operator="atop" />
+        </filter>
+        <filter id={`disk-${name}`} color-interpolation-filters="sRGB">
+          <feColorMatrix values="0 1 0 0 0  0 0 1 0 0  1 0 0 0 0  0 0 0 1 0" result="gbr" />
+          <feColorMatrix in="SourceGraphic" values="0 0 1 0 0  1 0 0 0 0  0 1 0 0 0  0 0 0 1 0" result="brg" />
+          <feBlend in2="gbr" mode="lighten" />
+          <feBlend in2="SourceGraphic" mode="lighten" />
+          <feColorMatrix values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="high" />
+          <feBlend in="brg" in2="gbr" mode="darken" />
+          <feBlend in2="SourceGraphic" mode="darken" />
+          <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" />
+          <feBlend in2="high" mode="lighten" />
+          <feColorMatrix values={tint(rgb)} />
+          <feComposite in2="SourceGraphic" operator="arithmetic" k2=".68" k3=".32" />
+        </filter>
+      </>
+    ))}
+  </defs>
+</svg>

@@ -1,4 +1,5 @@
 <script lang="ts">
+import Swatches from './Swatches.svelte';
 import { onMount } from 'svelte';
 import { ArrowUpRight, Menu, X } from '@lucide/svelte';
 
@@ -11,24 +12,22 @@ const links = [
 
 let open = $state(false);
 let toggle: HTMLButtonElement;
-let dark = $state(false);
+let theme: HTMLButtonElement;
+let picker: HTMLDetailsElement;
+function dismiss(event: Event) {
+  if (event.target instanceof Node && !picker.contains(event.target)) picker.open = false;
+}
 let path = $state('');
 onMount(() => {
-  dark = document.documentElement.classList.contains('dark');
+  theme.setAttribute('aria-pressed', String(document.documentElement.classList.contains('dark')));
   path = window.location.pathname;
 });
 
-function toggleTheme() {
-  dark = !dark;
-  document.documentElement.classList.toggle('dark', dark);
-  try {
-    localStorage.setItem('theme', dark ? 'dark' : 'light');
-  } catch {
-    /* Private mode can disable storage. */
-  }
-}
-
 function shortcuts(event: KeyboardEvent) {
+  if (event.key === 'Escape' && picker.open) {
+    picker.open = false;
+    picker.querySelector('summary')?.focus();
+  }
   if (event.key === 'Escape' && open) {
     open = false;
     toggle.focus();
@@ -42,13 +41,13 @@ function shortcuts(event: KeyboardEvent) {
   )
     return;
   const key = event.key.toLowerCase();
-  if (key === 't') toggleTheme();
+  if (key === 't') theme.click();
   const index = ['w', 'e', 'b', 'c'].indexOf(key);
   if (index >= 0) window.location.assign(links[index][1]);
 }
 </script>
 
-<svelte:window onkeydown={shortcuts} />
+<svelte:window onkeydown={shortcuts} onpointerdown={dismiss} onfocusin={dismiss} />
 
 <nav class="wrap" aria-label="Main">
   <a class="mark" href="/" aria-label="Mohd Haroon home">
@@ -58,7 +57,13 @@ function shortcuts(event: KeyboardEvent) {
     </svg>
   </a>
   <div class="actions">
-    <button class="theme" aria-label="Toggle theme" aria-pressed={dark} onclick={toggleTheme} title="Light / dark">
+    <details class="chooser" bind:this={picker}>
+      <summary aria-label="Choose a palette" title="Choose a palette" onclick={() => open = false}>
+        <span></span>
+      </summary>
+      <Swatches labels />
+    </details>
+    <button class="theme" bind:this={theme} data-mode aria-label="Toggle theme" title="Light / dark">
       <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.8" />
         <path d="M12 2a10 10 0 1 1 0 20Z" fill="currentColor"/>
@@ -100,22 +105,35 @@ function shortcuts(event: KeyboardEvent) {
     white-space: nowrap;
   }
   .links .active::after { transform: scaleX(1); background: var(--primary) }
-  .actions { gap: clamp(10px, 1vw, 24px); }
+  .actions { gap: 0 }
+  .actions a { margin-left: 1vw }
+  .chooser { position: relative }
+  summary { display: grid; place-items: center; width: 40px; height: 44px; cursor: pointer; list-style: none }
+  summary::-webkit-details-marker { display: none }
+  summary span {
+    display: block; width: 16px; height: 16px; background: var(--primary); border-radius: 50%;
+    outline: 1px solid var(--primary); outline-offset: 2px; transition: transform .25s;
+  }
+  summary:hover span, .chooser[open] summary span { transform: scale(.72) }
+  :global(html:not(.js)) .chooser { display: none }
   button { display: grid; place-items: center; width: 44px; height: 44px }
   .theme svg { transition: transform .35s }
   .theme:hover svg { transform: rotate(180deg) }
   .hamburger { display: none }
-  @media(max-width: 800px) {
+  @media (min-width: 901px) and (max-width: 1060px) {
+    .links { left: 45%; gap: 2.3vw }
+  }
+  @media(max-width: 900px) {
     nav { font-size: .92rem }
     .mark { width: 57px }
     .hamburger { display: grid; margin-right: -10px }
-    .actions { gap: 4px }
+    .actions a { margin-left: 4px }
     .actions a { padding: .61rem .92rem; gap: .45rem }
     .theme svg { width: 19px }
     :global(html.js) .links:not(.open) { display: none }
     .links {
       top: 100%;
-      width: 100vw;
+      width: calc(100% + var(--gutter) * 2);
       background: var(--background);
       border-bottom: 1px solid var(--line);
       padding: 1.5rem var(--gutter) 2rem;
@@ -133,6 +151,13 @@ function shortcuts(event: KeyboardEvent) {
       justify-content: space-between;
     }
     :global(html:not(.js)) nav { margin-bottom: 3rem }
+  }
+  @media(max-width: 360px) {
+    .actions a { padding: .6rem .8rem }
+    .actions a :global(svg) { display: none }
+    .mark { width: 48px }
+    .actions button, summary { width: 37px }
+    :global(html:not(.js)) .links { gap: .3rem; font-size: .78rem }
   }
   :global(html:not(.js)) button { display: none }
 </style>

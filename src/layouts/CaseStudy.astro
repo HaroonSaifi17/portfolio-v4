@@ -1,9 +1,11 @@
 ---
+import type { MarkdownHeading } from 'astro';
 import type { CollectionEntry } from 'astro:content';
 import Layout from './Layout.astro';
 import Article from '../components/mdx/Article.astro';
 
 type Props = CollectionEntry<'case-studies'>['data'] & {
+  headings: MarkdownHeading[];
   slug: string;
   wordCount: number;
   readingTimeMinutes: number;
@@ -39,7 +41,7 @@ const cover =
   modifiedDate={updatedDate ?? pubDate}
   section="Case Study"
   tags={tags}
-  keywords={['software case study', 'engineering architecture', 'full stack project']}
+  keywords={['software case study', 'engineering architecture', 'software project']}
   wordCount={wordCount}
   readingTimeMinutes={readingTimeMinutes}
   breadcrumbs={[

@@ -26,7 +26,9 @@ const related = entries
       entry.data.tags?.filter((tag) => tags.has(tag.toLowerCase())).length ?? 0;
     const sameCategory =
       entry.data.category && entry.data.category === current.data.category;
-    return { entry, score: common * 2 + (sameCategory ? 1 : 0) };
+    const crossLinked = current.body?.includes(`/blog/${entry.id}`) ||
+      entry.body?.includes(`/blog/${current.id}`);
+    return { entry, score: common * 2 + (sameCategory ? 1 : 0) + (crossLinked ? 4 : 0) };
   })
   .sort((a, b) => b.score - a.score)
   .slice(0, 3);
@@ -45,7 +47,7 @@ const related = entries
   )}
   {related.length > 0 && (
     <section class="reading-related" aria-labelledby="related-heading">
-      <h2 class="eyebrow" id="related-heading">{blog ? 'Related posts' : 'Related case studies'}</h2>
+      <h2 class="eyebrow" id="related-heading">{blog ? 'More posts' : 'Related case studies'}</h2>
       {related.map(({entry}) => (
         <a href={`/${collection}/${entry.id}`} data-astro-prefetch transition:name={`${prefix}-card-${entry.id}`}>
           <time class="eyebrow" datetime={entry.data.pubDate.toISOString()} transition:name={`${prefix}-date-${entry.id}`}>

@@ -1,12 +1,12 @@
 {
-  "name": "Mohd Haroon — Full Stack Developer",
+  "name": "Mohd Haroon — Software Engineer",
   "short_name": "MH Portfolio",
-  "description": "Personal portfolio, engineering blog, and case studies by Mohd Haroon — full stack developer.",
+  "description": "Personal portfolio, engineering blog, and case studies by Mohd Haroon — software engineer.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f7f5ee",
-  "theme_color": "#191917",
+  "background_color": "#f8f5ed",
+  "theme_color": "#181715",
   "orientation": "portrait-primary",
   "icons": [
     {

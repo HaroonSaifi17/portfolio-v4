@@ -1,197 +1,158 @@
 ---
-title: "Angular 19 Zoneless Change Detection with Signals"
-description: "Learn how to enable Angular 19 zoneless change detection with Signals. Step-by-step setup, signal patterns, computed values, effects, and RxJS interop examples."
-pubDate: "2024-12-15"
-updatedDate: "2024-12-15"
+title: "How my Angular 19 blog updated without Zone.js"
+description: "The two changes I made to my portfolio, a counter that works a little too well, and how to tell Angular when a value changes."
+pubDate: "2024-12-25"
+updatedDate: "2026-12-12"
 heroImage: "/images/angular-19-thumbnail.webp"
 category: "Angular"
 tags: ["Angular", "Signals", "Performance", "TypeScript"]
 ---
 
-import Callout from '../../components/mdx/Callout.astro';
-import Divider from '../../components/mdx/Divider.astro';
-import StepList from '../../components/mdx/StepList.astro';
-import Tldr from '../../components/mdx/Tldr.astro';
-import Faq from '../../components/mdx/Faq.astro';
+When I first wrote about going zoneless, this blog itself ran on Angular. Here’s [the line that put the post on the screen](https://github.com/HaroonSaifi17/PortfolioV3/blob/062657d7bc87e1a996084e8ffff12d307dc26d76/src/app/features/blog/blog.component.html#L14).
 
-<Tldr>
-Angular 19 lets you drop Zone.js entirely and switch to Signal-based change detection. The setup is three lines in `app.config.ts`, Zone.js removed from polyfills, and you replace async-aware templates with `signal()`, `computed()`, and `effect()`. Real-world apps see up to 40% faster rendering with no manual subscription management.
-</Tldr>
-
-## What Is Zoneless Change Detection in Angular?
-
-**Zoneless change detection** is Angular 19's new mode that runs without Zone.js. Instead of monkey-patching every async API to know when something might have changed, Angular only re-renders the components that read a Signal whose value actually changed. The result is faster rendering, simpler mental model, and no more `async` pipe required for state.
-
-## Why Zoneless Matters
-
-Angular 19 lets you drop **Zone.js** entirely. That's a big deal.
-
-Zone.js is Angular's change detection watchdog — it monkey-patches every async API (`setTimeout`, `Promise`, DOM events) to know when something _might_ have changed, then checks the entire component tree. It works, but it's expensive.
-
-Going zoneless means Angular only re-renders when you **explicitly tell it** something changed. The result: up to **40% faster** rendering in real-world apps.
-
-<Callout type="tip">
-Zoneless change detection is still marked as experimental in Angular 19, but it's stable enough for new projects. The API is unlikely to change significantly.
-</Callout>
-
-<Divider variant="arrow" />
-
-## Setup
-
-Three steps. Five minutes.
-
-### 1. Create a new project
-
-```bash {1}
-ng new my-fast-app
-# Choose your preferred options when prompted
+```html
+<section class="blog_content" [innerHTML]="blogContent$ | async"></section>
 ```
 
-### 2. Enable zoneless change detection
+See that `async` pipe? That’s how new posts appeared on screen without Zone.js.
 
-```ts {5} showLineNumbers title="src/app/app.config.ts"
-import { provideExperimentalZonelessChangeDetection } from "@angular/core";
+My blog fetched a Markdown file, converted it to HTML and handed it to the template through an Observable. When that HTML arrived, the `async` pipe told Angular to check the view.
 
-export const appConfig = {
+Zone.js can prompt Angular to check for changes whenever a timer fires or an HTTP request finishes, even if the result has nothing to do with what’s on screen. Here the pipe was already doing the job. What happens when you don’t have a pipe?
+
+## The two changes I made
+
+I first [tried this on my portfolio](https://github.com/HaroonSaifi17/PortfolioV3/commit/9f9cff68c42f0527dce5c5bde3f8f23a47c2608f) with Angular 18. These examples use **Angular 19**, where [zoneless change detection was experimental](https://v19.angular.dev/guide/experimental/zoneless). If you’re on Angular 21 or later, [it’s already the default](https://angular.dev/guide/zoneless). You can skip the setup.
+
+To follow along with a fresh Angular 19 app, use [Node 22](https://angular.dev/reference/versions) and run these commands.
+
+```bash
+npx @angular/cli@19 new zoneless --defaults --ssr=false
+cd zoneless
+```
+
+First, replace `provideZoneChangeDetection(...)` in `app.config.ts` with `provideExperimentalZonelessChangeDetection()`. Keep the other providers. For this little app that leaves me with the router.
+
+```ts title="src/app/app.config.ts"
+import {
+  ApplicationConfig,
+  provideExperimentalZonelessChangeDetection,
+} from '@angular/core'
+import { provideRouter } from '@angular/router'
+import { routes } from './app.routes'
+
+export const appConfig: ApplicationConfig = {
   providers: [
     provideExperimentalZonelessChangeDetection(),
     provideRouter(routes),
-    provideClientHydration(),
   ],
-};
-```
-
-### 3. Remove Zone.js from polyfills
-
-```json {2} showLineNumbers title="angular.json"
-{
-  "polyfills": [
-    // "zone.js" — remove or comment this out
-  ]
 }
 ```
 
-### Verify it worked
+Second, open `angular.json` and remove `"zone.js"` from the build target’s `polyfills` array. Mine ended up empty.
 
-Open your browser console and type `window.Zone`. If it returns `undefined`, Zone.js is gone.
+The test target has its own list. I initially left Zone.js in the test build. [Later that day](https://github.com/HaroonSaifi17/PortfolioV3/commit/f825536c3663b2bc64fc3fe531d39289c0580b99) I emptied that list too. To run your tests without it too, [configure TestBed for zoneless change detection](https://v19.angular.dev/guide/experimental/zoneless) and remove `zone.js` and `zone.js/testing` from the test polyfills.
 
-<Divider variant="dots" />
+Start the app with `npm start`. Open the browser console and type `Zone`. Here’s what I got.
 
-## Signals: The Replacement
+![The browser reports “ReferenceError: Zone is not defined”.](/images/console-log.webp)
 
-Without Zone.js, Angular needs another way to know when data changes. That's **Signals** — reactive primitives that notify Angular exactly which values changed and which components need updating.
+For once, I wanted that error. If you type `window.Zone` instead, you’ll see `undefined`. That tells you the browser didn’t load Zone.js. Now try changing something on the page.
 
-### Basic signal
+## A button is a lousy test
 
-```ts {9-13} showLineNumbers title="src/app/counter.component.ts"
-import { Component, signal } from "@angular/core";
+Replace `app.component.ts` with this counter.
+
+```ts title="src/app/app.component.ts"
+import { Component } from '@angular/core'
 
 @Component({
-  selector: "app-counter",
+  selector: 'app-root',
   template: `
-    <h2>Count: {{ count() }}</h2>
-    <button (click)="increment()">Add One</button>
+    <p>{{ count }}</p>
+    <button (click)="add()">Add one</button>
   `,
 })
-export class CounterComponent {
-  count = signal(0);
+export class AppComponent {
+  count = 0
 
-  increment() {
-    this.count.update((n) => n + 1);
+  add() {
+    this.count++
   }
 }
 ```
 
-Call `count()` to read, `.set()` to replace, `.update()` to transform. Angular tracks which templates read which signals and only re-renders those.
+Click the button. The count goes up. So far the entire component contains zero signals.
 
-### Computed values
+Now change just the body of `add()`.
 
-Derived state that automatically stays in sync:
-
-```ts {6} showLineNumbers title="src/app/price.component.ts"
-@Component({
-  template: `<p>Total: ${{ total() }}</p>`
-})
-export class PriceComponent {
-  price = signal(10);
-  quantity = signal(2);
-  total = computed(() => this.price() * this.quantity());
-}
+```ts
+setTimeout(() => {
+  this.count++
+  console.log(this.count)
+}, 1000)
 ```
 
-`total` recalculates only when `price` or `quantity` change. No manual subscription management.
+Click once, wait a second and look at the console. It says `1`. The page can still say `0`. Click again and you might see the result of the *previous* click.
 
-### Effects
+Angular knows about the click because I bound it in the template. It checks the view, but at that point the timer hasn’t fired. A second later the callback changes a plain number. With Zone.js gone, the timer finishing doesn’t tell Angular to check again.
 
-For side effects — things that should happen _because_ a signal changed:
+## Two ways to fix the delay
 
-```ts {5-7} showLineNumbers title="src/app/theme.component.ts"
-export class ThemeComponent {
-  theme = signal("light");
+For a value I own, I’d use a [signal](https://v19.angular.dev/guide/signals). The template reads `count()`, so Angular knows which view needs attention when I update it.
+
+```ts title="src/app/app.component.ts"
+import { Component, computed, effect, signal } from '@angular/core'
+
+@Component({
+  selector: 'app-root',
+  template: `
+    <p>{{ count() }} items at ₹10 each. Total ₹{{ total() }}</p>
+    <button (click)="add()">Add one</button>
+  `,
+})
+export class AppComponent {
+  count = signal(0)
+  total = computed(() => this.count() * 10)
 
   constructor() {
-    effect(() => {
-      document.body.classList.toggle("dark", this.theme() === "dark");
-    });
+    effect(() => console.log('Items', this.count()))
+  }
+
+  add() {
+    setTimeout(() => this.count.update(n => n + 1), 1000)
   }
 }
 ```
 
-<Callout type="warn">
-Use `effect()` sparingly. It's for side effects like DOM manipulation, logging, or syncing with external systems. If you're computing derived data, use `computed()` instead.
-</Callout>
+Now the number changes a second after a single click. I used `computed` for the price because I can always work it out from the quantity. The `effect` is only there to log the count. Delete it and the page works exactly the same.
 
-### RxJS interop
+If I already had a component full of ordinary fields, I’d keep the first template and ask Angular to check the view myself. Import `ChangeDetectorRef` and `inject` from `@angular/core` and use this in the class.
 
-Already using Observables? Convert them to signals with `toSignal`:
+```ts
+private readonly detector = inject(ChangeDetectorRef)
+count = 0
 
-```ts {4} showLineNumbers title="src/app/clock.component.ts"
-@Component({
-  template: `<p>Time: {{ time() }}</p>`,
-})
-export class ClockComponent {
-  time = toSignal(interval(1000), { initialValue: 0 });
+add() {
+  setTimeout(() => {
+    this.count++
+    this.detector.markForCheck()
+  }, 1000)
 }
 ```
 
-<Divider variant="wave" />
+That last line is also [what the async pipe calls](https://v19.angular.dev/guide/experimental/zoneless) when a new value comes in.
 
-## Quick Reference
+## What I’d keep
 
-<StepList items={[
-  "Use signal() for values that change over time",
-  "Use computed() for derived values — never recalculate manually",
-  "Use effect() only for side effects (DOM, logging, external sync)",
-  "Signals are synchronous — no async pipe needed in templates",
-  "Use toSignal() to bridge existing RxJS observables"
-]} />
+If I wanted to read an Observable’s latest value in TypeScript, I could use [`toSignal`](https://v19.angular.dev/ecosystem/rxjs-interop). For example, import `interval` from `rxjs` and `toSignal` from `@angular/core/rxjs-interop`, then add this field to the component.
 
-<Faq
-  items={[
-    {
-      q: "Is Angular zoneless change detection production ready?",
-      a: "It is marked experimental in Angular 19 but stable enough for new projects. The API is unlikely to change significantly. For new greenfield apps it is the recommended default going forward."
-    },
-    {
-      q: "What replaces Zone.js in Angular?",
-      a: "Signals replace Zone.js as the change detection trigger. Angular only re-renders components that read a signal whose value changed, which is faster and removes the need for the async pipe in templates."
-    },
-    {
-      q: "How do I enable zoneless mode in Angular 19?",
-      a: "Add provideExperimentalZonelessChangeDetection() to your app providers and remove zone.js from the polyfills array in angular.json. Three lines total, no other code changes required."
-    },
-    {
-      q: "Can I use Observables with Signals?",
-      a: "Yes. Use toSignal(observable$, { initialValue: 0 }) to bridge any RxJS stream into a signal, and toObservable(signal$) to convert back when you need to plug into an Observable-based API."
-    },
-    {
-      q: "How much faster is Angular zoneless?",
-      a: "Real-world Angular apps see up to 40% faster rendering after switching to zoneless change detection. The exact gain depends on how much of your template tree used to be checked by Zone.js without actually needing an update."
-    }
-  ]}
-/>
+```ts
+readonly ticks = toSignal(interval(1000), { initialValue: 0 })
+```
 
-## Further Reading
+`ticks()` starts at `0`. The first tick is also `0`, so you’ll see the number change on the second tick. When Angular destroys the component, it cleans up the subscription.
 
-- [Official Angular Signals guide](https://angular.dev/guide/signals)
-- [Angular Discord community](https://discord.gg/angular)
+There’s more on this in the [Angular Signals guide](https://angular.dev/guide/signals). You can also ask questions in the [Angular Discord](https://discord.gg/angular).
+
+As for my blog, I only needed the HTML in one place, right there in the template. I’d leave that first line exactly as it was.

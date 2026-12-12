@@ -1,152 +1,88 @@
 ---
-title: "Stop Suffocating Your AI Agents: The Context Overload Trap"
-description: "Learn why giving AI agents more tools and bigger context files makes them perform worse. Covers context rot, MCP overload, and AGENTS.md pitfalls with fixes."
-pubDate: "May 10, 2026"
+title: "Does my coding agent need Gmail to fix my CSS?"
+description: "A one-line fix on this blog got me thinking about the tools, instructions and old conversations we keep sending our coding agents."
+pubDate: "2026-05-10"
+updatedDate: "2026-12-12"
 category: "AI"
 tags: ["agents", "llm", "mcp", "context-engineering", "claude-code"]
 ---
 
 import AgentContextStack from "../../components/mdx/AgentContextStack.svelte";
 import McpOverload from "../../components/mdx/McpOverload.svelte";
-import Callout from "../../components/mdx/Callout.astro";
-import Tldr from "../../components/mdx/Tldr.astro";
-import Faq from "../../components/mdx/Faq.astro";
 
-<Tldr>
-Most people using AI coding agents assume more setup means better results. Adding more MCP tools, growing the `AGENTS.md`, or bundling the whole codebase into context actually makes agents hallucinate, loop, and produce worse output. The fix is to keep context lean, connect MCPs only for the task, write a short hand-crafted `AGENTS.md`, and start fresh sessions for new work.
-</Tldr>
+I asked a few friends why they thought vibe coding had improved so much lately. Most of them said “MCP tools.”
 
-Most people using agents think more setup equals better results. More MCP tools. Bigger `AGENTS.md`. Dump the whole codebase into context. Stack every skill file you can find.
+That surprised me. I use MCP too. I even mentioned it in [the walkthrough of my setup](/blog/i-wrote-code-by-hand-then-ai-got-too-good-to-ignore) last week. But think about the last time you asked an agent to fix something in a local project. Which of those tools did it actually use?
 
-That's exactly why their agents hallucinate, loop, and produce absolute garbage.
+On 2 May I fixed a small issue with the cards on this blog. The last line of each description could have huge gaps between the words. The fix was to remove one CSS class, `text-justify-fill`, from a paragraph.
 
-## What Is Context Rot?
+If I gave that job to an agent, I’d want it to find the paragraph, check what the class did and open the page in a browser. I’d be quite interested to know why it needed to hear about my Gmail account along the way.
 
-**Context rot** is the measurable decline in a model's reasoning quality as the amount of input context grows. Anthropic's engineering team calls it an "attention budget": every token draws on a finite pool of focus, and once that pool is exhausted, the model misses constraints, hallucinates, and produces sloppy output well before hitting the technical context window limit.
+## What the model sees
 
-## The Hidden Layers Before You Even Type
+When I type into OpenCode, the model is only one part of what I’m using. The application around it, sometimes called the *harness*, decides what to send to the model. It can run a command, send the output back and let the model decide what to do next. Improvements to that loop make a difference too.
 
-Before getting into what goes wrong, let's align on the actual terms. I asked multiple friends why vibe coding got so good recently and most of them said "MCP tools." That's not really true. Models got better, harnesses got smarter, and tooling improved together. MCP is part of the picture, not the whole story.
+My message might be one line. By the time the model gets it, there can be quite a bit of other text alongside it.
 
-Let's break down the stack:
+<AgentContextStack />
 
-- **LLM**: The model. The actual brain. What Anthropic, OpenAI, DeepSeek, etc., train and ship. Everything else is scaffolding.
-- **Harness**: The application that wraps the LLM to do agentic work (e.g., Claude Code, Cursor, Codex). It controls which tools load and how the loop runs.
-- **Harness prompt**: Instructions the harness injects before you say anything. Usually: read files, write files, run bash, search the web, spawn subagents.
-- **MCP tools**: External integrations you connect: Gmail, GitHub, Notion, Slack. *The thing most people miss is that their full definitions get injected into context on every single turn, whether the task needs them or not.*
-- **AGENTS.md**: A project file auto-injected at the start of every session. Supposed to be a standing briefing. Usually becomes a pile of contradictory instructions nobody ever trims.
-- **Skill**: Task-specific instructions tuned for a particular kind of work. The problem is people stack them for every situation they can think of, adding more instructions to an already crowded context.
-- **Your prompt**: The actual thing you typed.
+A project file like `AGENTS.md` might tell it to use Bun. A skill might have instructions for working on Astro components. A tool definition tells it what a tool does and which arguments it takes. MCP, the Model Context Protocol, is one way for an application to get tools from an external server.
 
-Here's what actually happens when you run an agent:
+Here’s the distinction I wish I’d made clearer when I described my setup. **A tool can be available to the agent without its full definition sitting in the prompt.**
 
-<AgentContextStack client:visible />
+Some setups load every tool definition up front. Others let the model look up tools as it needs them. Anthropic [shows how that works with tool search](https://www.anthropic.com/research/advanced-tool-use). So the number of servers you’ve connected tells me very little on its own.
 
-Six layers competing for the model's attention before you've said a single word. That's the problem.
+<McpOverload />
 
-## Why More Tools Makes Agents Dumber
-
-Models don't have infinite focus. Anthropic's engineering team calls it an "attention budget." Every token you add draws on it. Too many tokens, and the model's ability to recall and reason over that context decreases.
-
-This isn't theoretical. Research on models from every major lab confirms the pattern: performance degrades as context grows, well before you hit the context window limit. The phenomenon is **context rot**.
-
-<Callout type="warn" title="Silent Failure">
-The worst part is you often don't notice. The model still produces output. It just gets sloppier, misses constraints, and hallucinates more. It seems fine until it isn't.
-</Callout>
-
-This is exactly why giving agents ten MCP servers is bad. Each server injects its full list of tool definitions into every single call. If you have Gmail, Slack, Notion, GitHub, Linear, Figma, Jira, Calendar, Stripe, and Sentry all connected at once, those definitions fill context on a task that might just need you to fix a CSS bug.
-
-<McpOverload client:visible />
-
-When tool names are similar across servers, models pick the wrong ones or hallucinate tool names that don't exist entirely. Teams tracking this in production see it happen consistently even in mature setups.
-
-The fix is simple: **connect MCPs for the task, disconnect when done.** The model only sees the tools it actually needs for the current job.
-
-Also worth noting: Bash covers most of what purpose-built MCP tools do, and the model is already trained heavily on Bash. Using it over a dedicated tool means one fewer definition eating context on every call.
+If the bug report is in a GitHub issue, by all means give the agent a way to read that issue. If I’ve already described the bug and the repository is on disk, a couple of shell commands will get it pretty far. I’m using `74f752f` here to search the version of this blog from just before the fix.
 
 ```bash
-# Models are already incredibly good at finding what they need natively
-grep -r "handleAuth" ./src --include="*.ts" -l
-find ./src/components -name "*.tsx" -newer ./src/index.ts | head -20
+git grep -nF -B 1 'post.data.description' 74f752f -- src/pages
+git grep -nF -A 6 'text-justify-fill' 74f752f -- src/styles/global.css
 ```
 
-## The AGENTS.md Problem
+The first command finds two places that display the description, the homepage and the blog index. Only the blog index used `text-justify-fill`. The second command turns up `text-align-last: justify`. That explains why those last few words stretched across the card.
 
-Researchers at ETH Zurich tested whether `AGENTS.md` files actually help coding agents in early 2026. The result: auto-generated context files made agents measurably worse and significantly more expensive. Human-written files improved things slightly, but only when kept minimal.
+If my setup loads everything up front, I’ll connect just the servers I need for the job and disconnect them afterwards. If it supports tool search, I’m happy to let it look up the definitions as it goes.
 
-The reason is counterintuitive. The agents followed the instructions perfectly. That was the problem.
+## But it all fits in the context window
 
-When a context file says "always run the full test suite," the agent runs the full test suite on every task, including ones where that's pure overhead. The instructions add noise, increase exploration, and cost more tokens to obey than they're worth.
+It probably does. I’m more worried about whether the model will use the right bit of it.
 
-<Callout type="tip" title="Keep it Minimal">
-What belongs in `AGENTS.md` are non-obvious things the agent keeps getting wrong, not documentation you'd write for a new hire. Keep it short, write it by hand, and delete rules when they stop being relevant.
-</Callout>
+Anthropic calls this an [attention budget](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents). On some tasks, a model gets worse at retrieving information as the input grows, even while the whole thing still fits. You’ll see people call this *context rot*. How much it matters depends on the model, the task and what you’ve put in there.
+
+The annoying failures are the ones that look fine. Say I ask for the descriptions on the blog page to be left-aligned and specifically ask to leave the homepage alone. The agent changes both paragraphs. I open the blog, see that it looks fine and merge the change. How long before I notice what happened on the homepage?
+
+That’s why I’m reluctant to start every task by feeding the agent a bundle of the entire repo from a tool like Repomix. If I’m asking about the architecture of a small project, I can see the appeal. For a CSS issue I’d give it the page, tell it what looks wrong and let it search.
+
+## I have an AGENTS.md in this repo
+
+It tells the agent where I keep my posts and case studies, that I use Bun and that I prefer Astro for page structure and Svelte for interactivity. You can work out most of that by looking around the repo. The last bit is a choice I’d actually want the agent to know about.
+
+I was curious about [a study by researchers from ETH Zurich and LogicStar](https://arxiv.org/html/2602.11988v1#S4.SS2). They tested four coding agents with and without repository instructions. On average, generated files made task success slightly worse and raised inference costs by about a fifth. On the benchmark that included developer-written files, those helped a little and also cost more.
+
+The interesting part to me was that the agents generally **followed the instructions**. They explored more files and did more testing. Depending on the change, I might be very happy to pay for that. But if I write “always run the full test suite”, I’ve just asked for the full test suite every time I fix a typo.
+
+I’d write down the things the agent keeps getting wrong. For instance, in a project using Drizzle, a few lines like these would save me having the same discussion again.
 
 ```markdown
-## Stack
-Next.js 15, TypeScript strict, Tailwind, Drizzle ORM (Postgres)
-
-## Don't
-- Write raw SQL — use the Drizzle query builder
-- Touch /drizzle manually — use `pnpm db:generate`
-- Default exports in utility files
-
-## Before finishing
-Run `pnpm lint && pnpm typecheck && pnpm test`
+Use the Drizzle query builder for database queries.
+Generate migrations with `pnpm db:generate`.
+Leave the generated files in /drizzle alone.
 ```
 
-That's it. Not the architecture. Not the history of every decision ever made.
+When the project changes, someone has to go back and delete the advice that no longer applies. I’d like that job to take me about a minute.
 
-## Don't Bundle Your Whole Codebase
+## When I start a fresh session
 
-Tools like Repomix and Repograph that bundle your entire repository and inject it into context feel helpful. The idea is: give the agent everything so it can find the fix. What actually happens is the opposite. The agent now has so much irrelevant information that it loses focus on what actually matters for the task.
+If we’re still debugging the same problem, I want the agent to remember what we tried. I’d hate to start again and watch it suggest the first fix for the third time.
 
-Having the answer present is not enough. The noise around it actively hurts reasoning.
+Once I move on to a different task, I’d rather start fresh. Compaction can keep a long session going, but a summary can easily lose a small qualification like “only on the blog page”.
 
-Modern agents are good at navigating a filesystem when you give them search tools. They can grep, find, and read only what matters. Let them do that. **The relevant two thousand tokens beat the whole codebase every time.**
+Splitting a big task into phases, as tools like GSD do, brings up the same question. What does the next session need to know? I like to write that part myself, especially if I’ve changed my mind halfway through.
 
-## The Session Compaction Trap
+For the card example, I’d leave something like this for the next session.
 
-Context compaction has gotten better, but it's still lossy. Subtle constraints get dropped. Decisions from early in the session get merged with later corrections. The model compounds errors it doesn't know it made.
+> The “Read Post” links now line up at the bottom of the cards. Keep that change. The descriptions still have odd spacing on the last line. Check the blog index on a narrow screen. Leave the homepage alone.
 
-Start a new session for each meaningfully new task. The setup cost is real but small. The cost of running an important task through a degraded context is harder to see and adds up.
-
-### Splitting tasks into phases has the same problem
-GSD (Get Stuff Done) and similar approaches split big tasks into phases to avoid overwhelming the agent with too much at once. The intention is right. The execution often isn't.
-
-When you break a task into phases and run each in sequence, you lose the full picture at each step. You end up with individually reasonable outputs that don't cohere as a whole. The seams show. If a task is genuinely too big for one session, the better approach is starting a fresh session for each phase with a clear, full brief about what's already been done, written by you, not generated by compaction.
-
-## The Actual Advice
-
-- Use a clean harness.
-- Connect MCPs for the task, remove them after.
-- Write a short, hand-crafted `AGENTS.md` and delete things from it regularly.
-- Let the agent search for context instead of front-loading everything.
-- Start fresh sessions for new tasks.
-
-Agents perform better with less in the way. The setups that feel most thorough consistently produce the worst results. That's not a coincidence.
-
-<Faq
-  items={[
-    {
-      q: "What is context rot in AI agents?",
-      a: "Context rot is the drop in a model's reasoning quality as input context grows. Performance degrades well before the context window is technically full because every token draws on a finite attention budget."
-    },
-    {
-      q: "Do AGENTS.md files help or hurt coding agents?",
-      a: "Long auto-generated AGENTS.md files hurt agents. ETH Zurich research in 2026 showed that human-written files kept minimal improved results slightly, while verbose ones made agents measurably worse and more expensive."
-    },
-    {
-      q: "How many MCP servers should I connect at once?",
-      a: "Connect only the MCP servers required for the current task and disconnect them when you are done. Each server injects its full tool definitions on every call, and stacking too many is one of the fastest ways to degrade agent output."
-    },
-    {
-      q: "Should I bundle my whole codebase into agent context?",
-      a: "No. Tools like Repomix feel helpful but the noise actively hurts reasoning. Modern agents perform better with search tools and a few thousand focused tokens than with an entire repository dumped into context."
-    },
-    {
-      q: "When should I start a new agent session?",
-      a: "Start a fresh session for every meaningfully new task. Compaction is lossy: constraints get dropped, corrections get merged, and the model compounds errors it does not know it made. The setup cost is small compared to running important work through degraded context."
-    }
-  ]}
-/>
+That’s quite a bit longer than “fix my CSS”. I’m happy to spend tokens telling the agent which part I’d already fixed and wanted to keep.
