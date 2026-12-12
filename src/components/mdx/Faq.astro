@@ -30,41 +30,72 @@ const schema = {
 const schemaJSON = JSON.stringify(schema).replace(/</g, '\\u003c');
 ---
 
-<section class="not-prose my-10" aria-labelledby="faq-heading">
-  <h2
-    id="faq-heading"
-    class="text-2xl md:text-3xl font-black uppercase tracking-tighter border-b-4 border-foreground pb-2 mb-6"
-  >
-    {title}
-  </h2>
-  <div class="space-y-4">
-    {
-      items.map((item, i) => (
-        <details
-          class="group border-2 border-foreground bg-card shadow-[var(--shadow-sm)]"
-        >
-          <summary class="cursor-pointer list-none p-4 md:p-5 font-bold uppercase tracking-tight text-base md:text-lg flex items-start justify-between gap-4 hover:text-primary transition-colors">
-            <span>
-              <span class="text-primary mr-2">Q{i + 1}.</span>
-              {item.q}
-            </span>
-            <span
-              class="shrink-0 text-2xl font-bold leading-none transition-transform group-open:rotate-45"
-              aria-hidden="true"
-            >
-              +
-            </span>
-          </summary>
-          <div class="px-4 md:px-5 pb-4 md:pb-5 pt-2 border-t-2 border-foreground">
-            <p class="text-base font-medium leading-relaxed">{item.a}</p>
-          </div>
-        </details>
-      ))
-    }
-  </div>
-  <script
-    is:inline
-    type="application/ld+json"
-    set:html={schemaJSON}
-  />
+<section class="not-prose faq" aria-labelledby="faq-heading">
+  <h2 id="faq-heading">{title}</h2>
+  {items.map(({ q, a }) => (
+    <details>
+      <summary>{q}<span aria-hidden="true"></span></summary>
+      <p>{a}</p>
+    </details>
+  ))}
+  <script is:inline type="application/ld+json" set:html={schemaJSON} />
 </section>
+
+<style>
+  .faq {
+    margin-top: 4rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .faq h2 {
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    line-height: 1.15;
+    text-wrap: balance;
+    font-weight: 720;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.045em;
+  }
+
+  details {
+    border-top: 1px solid var(--line);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 1.35rem;
+    font-size: 1.15rem;
+    font-weight: 620;
+    line-height: 1.4;
+    letter-spacing: -0.018em;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  span {
+    position: relative;
+    flex: none;
+    width: 1rem;
+    height: 2px;
+    background: var(--primary);
+  }
+
+  details:not([open]) span::after {
+    content: '';
+    display: block;
+    transform: rotate(90deg);
+    height: 100%;
+    background: inherit;
+  }
+
+  .faq p {
+    font-size: 1.05rem;
+    margin: 0 0 1.5rem;
+  }
+</style>

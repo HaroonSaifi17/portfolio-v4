@@ -1,0 +1,63 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  studies: CollectionEntry<'case-studies'>[];
+}
+
+const { studies } = Astro.props;
+const disks: Record<string, string> = {
+  'meowfi-dapp': 'disk-0',
+  'prepzone-platform': 'disk-1',
+};
+---
+
+<div class="studies">
+  {studies.map(({ id, data }) => (
+    <a href={`/case-studies/${id}`} data-astro-prefetch>
+      <div class="cover">
+        {disks[id]
+          ? <span class:list={['disk', disks[id]]} transition:name={`floppy-${id}`} aria-hidden="true"></span>
+          : data.heroImage && <img src={data.heroImage} alt="" loading="lazy"/>}
+      </div>
+      <div class="summary">
+        <div class="eyebrow">{data.category} &nbsp; / &nbsp; {data.timeline ?? data.pubDate.getFullYear()}</div>
+        <h2 transition:name={`case-study-title-${id}`}>{data.title}</h2>
+        <p>{data.description}</p>
+        <div class="more">Read case study <span>→</span></div>
+      </div>
+    </a>
+  ))}
+</div>
+
+<style>
+  .studies { border-top: 1px solid var(--line) }
+  a {
+    display: grid;
+    grid-template-columns: 24% 1fr;
+    gap: 7%;
+    padding: clamp(40px, 5vw, 90px) 3%;
+    border-bottom: 1px solid var(--line);
+    align-items: center;
+  }
+  .disk { rotate: -6deg; transition: rotate .35s, scale .35s }
+  .disk-1 { rotate: 6deg }
+  a:is(:hover,:focus-visible) .disk { rotate: 0deg; scale: 1.06 }
+  h2 {
+    font-size: clamp(2rem, 4.6vw, 5rem);
+    font-weight: 650;
+    letter-spacing: -.06em;
+    line-height: 1;
+    margin-block: .42em;
+  }
+  p { font-size: clamp(1rem, 1.55vw, 1.65rem); max-width: 58ch; line-height: 1.42; text-wrap: pretty }
+  .eyebrow { color: var(--muted-foreground) }
+  .more { margin-top: 1.8rem; font-size: clamp(1rem, 1.3vw, 1.5rem); font-weight: 650 }
+  .more span { display:inline-block; margin-left: .5rem; transition: transform .25s }
+  a:hover .more span { color: var(--primary); transform: translateX(7px) }
+  @media(max-width: 680px) {
+    a { grid-template-columns: 1fr; gap: 2.5rem; padding-inline: 0 }
+    .cover { width: 55%; margin-inline: auto }
+    .more { margin-top: 1.25rem }
+  }
+</style>

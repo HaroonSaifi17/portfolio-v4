@@ -1,0 +1,46 @@
+---
+import { tagSlug } from '../../lib/topics';
+
+interface Props {
+  pubDate: Date;
+  updatedDate?: Date;
+  tags: string[];
+  prefix: string;
+  slug: string;
+}
+
+const { pubDate, updatedDate, tags, prefix, slug } = Astro.props;
+const dateFormat = new Intl.DateTimeFormat('en-US', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'Asia/Kolkata',
+});
+---
+
+<dl>
+  <div>
+    <dt class="eyebrow">Published</dt>
+    <dd>
+      <time datetime={pubDate.toISOString()} transition:name={`${prefix}-date-${slug}`}>
+        {dateFormat.format(pubDate)}
+      </time>
+    </dd>
+  </div>
+  {updatedDate && updatedDate > pubDate && (
+    <div>
+      <dt class="eyebrow">Updated</dt>
+      <dd><time datetime={updatedDate.toISOString()}>{dateFormat.format(updatedDate)}</time></dd>
+    </div>
+  )}
+  {tags.length > 0 && (
+    <div class="reading-wide">
+      <dt class="eyebrow">Topics</dt>
+      <dd class="reading-tags">
+        {tags.map((tag, index) => (
+          <>{index > 0 && ', '}<a href={`/blog/topics/${tagSlug(tag)}`} data-astro-prefetch>{tag}</a></>
+        ))}
+      </dd>
+    </div>
+  )}
+</dl>

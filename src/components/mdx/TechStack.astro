@@ -6,10 +6,21 @@ interface Props {
 const { items } = Astro.props;
 ---
 
-<div class="not-prose my-8 flex flex-wrap gap-2">
-  {items.map((tag) => (
-    <span class="inline-block text-xs font-bold uppercase tracking-widest px-3 py-1.5 border-2 border-foreground bg-secondary shadow-[2px_2px_0px_0px_var(--border)]">
-      {tag}
-    </span>
-  ))}
+<div class="not-prose stack">
+  <span class="eyebrow">Stack</span>
+  {items.join(', ')}
 </div>
+
+<style>
+  .stack {
+    margin-block: 1.75rem;
+    font-weight: 540;
+    line-height: 1.55;
+    font-size: 1rem;
+  }
+
+  .eyebrow {
+    margin-right: 1em;
+    color: var(--muted-foreground);
+  }
+</style>

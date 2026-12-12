@@ -1,0 +1,386 @@
+.reading {
+  width: min(90%, 65rem);
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+
+.reading-head {
+  padding-top: clamp(2rem, 5.5vw, 6rem);
+}
+
+.reading-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 1rem;
+}
+
+.reading-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8em;
+}
+
+.reading-back span,
+.reading-actions span {
+  color: var(--primary);
+  font-size: 1.5em;
+  line-height: 1;
+}
+
+.reading-duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75em;
+  white-space: nowrap;
+}
+
+.reading-duration::before {
+  content: "";
+  width: 0.56em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.reading-head h1 {
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 760;
+  line-height: 1.015;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+
+.reading-title {
+  margin: clamp(1.75rem, 4vw, 4rem) 0 clamp(2.5rem, 5vw, 5rem) -0.045em;
+}
+
+.reading-title .disk {
+  display: none;
+}
+
+.reading-cover {
+  width: 100%;
+  margin-bottom: clamp(2rem, 4vw, 4rem);
+}
+
+.reading-cover.crop {
+  aspect-ratio: 2.15;
+  object-fit: cover;
+}
+
+.reading-cover.align-top {
+  object-position: center top;
+}
+
+.reading-spread {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(0, 44.5rem);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: start;
+}
+
+.reading-margin {
+  position: sticky;
+  top: 2rem;
+  font-size: 1rem;
+  font-weight: 520;
+  line-height: 1.55;
+}
+
+.reading-margin dl {
+  display: grid;
+  gap: 1.45rem;
+}
+
+.reading-colophon {
+  position: static;
+  margin-top: 3rem;
+}
+
+.reading-colophon dl {
+  grid-template-columns: 1fr 1fr 2fr;
+}
+
+.reading-tags a {
+  display: inline-block;
+}
+
+.reading-margin dt.eyebrow,
+.reading-more .eyebrow {
+  display: block;
+  color: var(--muted-foreground);
+  margin-bottom: 0.45rem;
+}
+
+.reading-margin .disk {
+  display: block;
+  width: min(65%, 8.5rem);
+  transform: rotate(-9deg);
+  margin-bottom: 1.5rem;
+}
+
+.reading-tags a,
+.reading-actions a {
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 1px;
+}
+
+.reading-tags a:hover,
+.reading-actions a:hover,
+.reading-turn a:hover > :last-child,
+.reading-related a:hover h3 {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--primary);
+}
+
+.reading-actions {
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  margin-top: 1.65rem;
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.reading-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+}
+
+@media (min-width: 61.01rem) {
+  .reading-project {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .reading-project dl {
+    order: 1;
+  }
+
+  .reading-project .reading-actions {
+    margin: 0 0 1.65rem;
+  }
+}
+
+.reading-copy {
+  min-width: 0;
+}
+
+.reading-copy table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-wrap: normal;
+}
+
+.reading-copy video {
+  width: 100%;
+  border: none;
+  border-radius: 0;
+  margin-block: 2rem;
+  background-color: #191917;
+}
+
+.reading-copy pre,
+.reading-copy figure {
+  max-width: 100%;
+}
+
+.reading-copy pre {
+  overflow-x: auto;
+  overflow-wrap: normal;
+}
+
+.reading-more {
+  margin-block: clamp(4rem, 9vw, 9rem);
+}
+
+.reading-turn {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem 5rem;
+}
+
+.reading-turn a,
+.reading-related a {
+  display: block;
+  border-top: 1px solid var(--line);
+  padding-top: 1.5rem;
+  font-size: clamp(1.5rem, 2.35vw, 2rem);
+  font-weight: 680;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  text-wrap: pretty;
+}
+
+.reading-turn [rel="next"] {
+  grid-column: 2;
+  text-align: right;
+}
+
+.reading-turn a:only-child {
+  grid-column: 1 / -1;
+}
+
+.reading-related {
+  margin-top: clamp(3.5rem, 8vw, 6rem);
+}
+
+.reading-related a {
+  display: grid;
+  grid-template-columns: 8rem 1fr auto;
+  gap: 1.5rem;
+  align-items: center;
+  padding-block: 1.3rem;
+  font-size: clamp(1.25rem, 2.1vw, 1.65rem);
+}
+
+.reading-related a:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.reading-more .reading-related time {
+  margin-bottom: 0;
+}
+
+.reading-related a span {
+  color: var(--primary);
+}
+
+.reading-related h2.eyebrow {
+  margin-bottom: 1.5rem;
+}
+
+@media (max-height: 48rem) {
+  .reading-margin {
+    position: static;
+  }
+}
+
+@media (max-width: 61rem) {
+  .reading {
+    max-width: 44.5rem;
+  }
+
+  .reading-spread {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .reading-margin {
+    position: static;
+    font-size: 0.93rem;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 1.5rem;
+  }
+
+  .reading-margin dl {
+    grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+    gap: 1rem;
+  }
+
+  .reading-margin .disk {
+    display: none;
+  }
+
+  .reading-actions {
+    margin-top: 1rem;
+  }
+
+  .reading-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .reading-title .disk {
+    flex: none;
+    display: block;
+    width: 17%;
+    transform: rotate(9deg);
+  }
+
+  .reading-head h1 {
+    font-size: clamp(2.25rem, 8vw, 3.9rem);
+    line-height: 1.05;
+  }
+
+  .reading-byline {
+    top: 0;
+    position: relative;
+  }
+
+  .reading-byline .reading-actions {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin: 0;
+  }
+
+  .reading-byline dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 40rem) {
+  .reading-wide {
+    grid-column: 1 / -1;
+  }
+
+  .reading-margin dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .reading-cover.crop {
+    aspect-ratio: 1.6;
+  }
+
+  .reading-turn {
+    display: block;
+  }
+
+  .reading-turn a {
+    padding-block: 1.25rem;
+  }
+
+  .reading-related a {
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem 1rem;
+  }
+
+  .reading-related time {
+    grid-column: 1 / -1;
+  }
+}
+
+.reading-copy .diagram {
+  container: diagram / inline-size;
+  margin-block: 3.5rem;
+  padding-block: 1.5rem;
+  border-block: 1px solid var(--foreground);
+}
+
+.reading-copy .diagram figcaption {
+  margin: 0 0 2rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+
+.reading-copy .diagram figcaption strong {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: var(--foreground);
+  font-size: 1.4rem;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+}

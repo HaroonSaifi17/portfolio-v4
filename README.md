@@ -1,6 +1,6 @@
 # Portfolio V4
 
-Bold, editorial-style portfolio template built with Astro + Svelte. Designed to showcase projects, experience, blog posts, and case studies with crisp motion and high-contrast typography.
+Mohd Haroon’s portfolio, engineering blog, and case studies. The homepage puts two machines side by side in the story. A fictional computer plays an original song, and a phone recalls the Android setup where Haroon learned to code.
 
 ![Preview](public/images/preview.png)
 
@@ -11,15 +11,21 @@ Bold, editorial-style portfolio template built with Astro + Svelte. Designed to 
 ![Bun](https://img.shields.io/badge/Bun-Tooling-000000?logo=bun&logoColor=fff)
 ![License](https://img.shields.io/badge/License-MIT-22c55e)
 
-## Features
+## Try it
 
-- Editorial typography and strong hierarchy
-- Astro content collections with MDX for blog posts and case studies
-- Svelte components for interactive sections
-- Tailwind CSS theme tokens and global styling
-- GSAP scroll-triggered reveals
-- View Transitions between list and detail pages
-- Optional Astro 6 CSP support (enabled via env flag)
+- Start **80 WPM** on the computer. Hover over the letters of the name, tap them, or use Tab and Enter to play along. The tempo matches the typing speed in [Haroon’s essay](src/content/blog/i-wrote-code-by-hand-then-ai-got-too-good-to-ignore.mdx).
+- Pull the headphone cable and let go. Its spring simulation sleeps when the cable settles.
+- Press **Run** on the phone in About to preview a tiny working portfolio. The example is a tribute to [the original phone setup](src/content/blog/how-i-start-my-journey.mdx).
+- Search the blog, follow topic links, or subscribe at `/rss.xml`. Search queries use `/blog?q=neovim` so a filtered view can be bookmarked.
+
+## Implementation
+
+- Astro serves static HTML and MDX, with Svelte islands for controls. The homepage keeps direct links available with JavaScript disabled.
+- [radio.ts](src/lib/radio.ts) synthesizes the instrumental locally on first play. [cord.ts](src/lib/cord.ts) handles the cable. The computer, disks, and handset use generated WebP artwork. The display graphics, controls, and cable render separately in the browser.
+- GSAP animates the project disks and handset. Reduced motion disables automatic movement and the live waveform.
+- Astro's ClientRouter handles transitions. Internal navigation restores the light or dark theme and the accent selected in the footer.
+
+Two design references were useful for the interactions. [Yichen Xie’s portfolio breakdown](https://tympanus.net/codrops/2026/10/06/yichen-xie-portfolio/) explores how playful interaction can share space with direct navigation. [Run Rob Run](https://tympanus.net/codrops/2026/08/20/run-rob-run-building-a-music-reactive-goo-with-three-js-and-webgpu/) explores how an audio signal can give an object character.
 
 ## Tech Stack
 
@@ -47,20 +53,18 @@ Open `http://localhost:4321`.
 ## Build and Preview
 
 ```bash
-bun build
+bun run build
 bun preview
 ```
 
-## Astro 6 Features
-
-### CSP (optional)
+## CSP (optional)
 
 Astro CSP is available behind an env toggle because this site currently uses View Transitions (`<ClientRouter />`) and Shiki-powered syntax highlighting, which are limited with CSP mode.
 
 Enable it only when testing CSP behavior:
 
 ```bash
-ASTRO_ENABLE_CSP=true bun build
+ASTRO_ENABLE_CSP=true bun run build
 ```
 
 When the variable is not set, CSP remains disabled.
@@ -70,7 +74,7 @@ When the variable is not set, CSP remains disabled.
 | Command | Description |
 | --- | --- |
 | `bun dev` | Start the dev server |
-| `bun build` | Build the production site |
+| `bun run build` | Build the production site |
 | `bun preview` | Preview the production build |
 | `bun lint` | Run Biome lint |
 | `bun format` | Format with Biome |
@@ -79,14 +83,19 @@ When the variable is not set, CSP remains disabled.
 
 ```text
 src/
-  components/         Svelte components
+  components/         Astro and Svelte components
   content/
     blog/             Blog posts (MDX)
     case-studies/     Case studies (MDX)
   layouts/            Page layouts
+  lib/                Audio, cable physics, topic helpers, and UI components
   pages/              Astro routes
   styles/             Global styles and tokens
 ```
+
+## Check changes
+
+Run `bun run astro check`, `bun run check:ci`, and `bun run build`. In the preview, follow a disk to a case study and navigate back, search the blog and reopen a result, then test the mobile menu and reduced motion.
 
 ## Customize
 
@@ -98,7 +107,7 @@ src/
 
 ## Deployment
 
-This is a static Astro build. After `bun build`, deploy the `dist/` directory to your host of choice.
+This is a static Astro build. After `bun run build`, deploy the `dist/` directory to your host of choice.
 
 ## License
 

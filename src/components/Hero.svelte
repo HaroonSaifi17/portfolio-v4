@@ -1,175 +1,442 @@
 <script lang="ts">
-import { Button } from '$lib/components/ui/button';
-import { Badge } from '$lib/components/ui/badge';
-import HeroBento from './HeroBento.svelte';
-import { gsap } from 'gsap';
+import { ArrowDown, Globe } from '@lucide/svelte';
+import { onMount } from 'svelte';
+import { springCord } from '../lib/cord';
+import { createRadio } from '../lib/radio';
 
-let section: HTMLElement | undefined = $state();
+const radio = createRadio();
+let playing = $state(false);
+let failed = $state(false);
+let inView = $state(true);
+let reduced = $state(false);
+let time = $state('');
+let machine: HTMLButtonElement;
+let face: HTMLElement;
+let cable: SVGPathElement;
+let equalizer: HTMLElement;
+
+function playKey(button: HTMLElement, index: number) {
+  radio.note(index);
+  if (!reduced) {
+    button.animate(
+      [
+        { color: 'var(--primary)', transform: 'translateY(-4%)' },
+        { color: 'var(--foreground)', transform: 'translateY(0)' },
+      ],
+      { duration: 570, easing: 'ease-out' },
+    );
+  }
+}
+
+async function toggle() {
+  if (playing) {
+    radio.pause();
+    playing = false;
+    return;
+  }
+  failed = false;
+  playing = true;
+  try {
+    await radio.play();
+  } catch {
+    failed = true;
+    playing = false;
+    radio.dispose();
+  }
+}
+
+onMount(() => {
+  const format = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  const clock = () => (time = format.format(Date.now()));
+  clock();
+  const timer = setInterval(clock, 10000);
+  const observer = new IntersectionObserver(
+    ([entry]) => (inView = entry.isIntersecting),
+  );
+  observer.observe(machine);
+  const media = matchMedia('(prefers-reduced-motion: reduce)');
+  const setMotion = () => (reduced = media.matches);
+  setMotion();
+  media.addEventListener('change', setMotion);
+  return () => {
+    clearInterval(timer);
+    observer.disconnect();
+    media.removeEventListener('change', setMotion);
+    radio.dispose();
+  };
+});
 
 $effect(() => {
-  if (!section) return;
+  if (reduced || !inView) return;
+  const release = springCord(cable);
+  const look = (e: PointerEvent) => {
+    const x = (e.clientX / innerWidth - 0.5) * 30;
+    const y = (e.clientY / innerHeight - 0.6) * 24;
+    face.style.transform = `translate(${x}%, ${y}%)`;
+  };
+  const center = () => face.style.removeProperty('transform');
+  window.addEventListener('pointermove', look);
+  document.documentElement.addEventListener('pointerleave', center);
+  return () => {
+    window.removeEventListener('pointermove', look);
+    document.documentElement.removeEventListener('pointerleave', center);
+    center();
+    release();
+  };
+});
 
-  const ctx = gsap.context(() => {
-    gsap.set(
-      [
-        '.hero-badge',
-        '.hero-title-line',
-        '.hero-subtitle',
-        '.hero-cta > *',
-        '.hero-deco-bg',
-        '.hero-deco-card',
-        '.hero-watermark',
-      ],
-      { autoAlpha: 1 },
-    );
-
-    gsap.set('.hero-badge', { y: 20, autoAlpha: 0, scale: 0.8 });
-    gsap.set('.hero-title-line', { y: '100%' });
-    gsap.set('.hero-subtitle', { x: -40, autoAlpha: 0 });
-    gsap.set('.hero-cta > *', { y: 30, autoAlpha: 0 });
-    gsap.set('.hero-deco-bg', { xPercent: 10, yPercent: 10, autoAlpha: 0 });
-    gsap.set('.hero-deco-card', { autoAlpha: 0, scale: 0.9 });
-    gsap.set('.hero-watermark', { autoAlpha: 0, y: 40, scale: 0.85 });
-
-    const tl = gsap.timeline({
-      defaults: { ease: 'power4.out' },
-      delay: 0.3,
+$effect(() => {
+  if (!playing || reduced || !inView) return;
+  let frame = 0;
+  const bars = Array.from(equalizer.children) as HTMLElement[];
+  function draw(now: number) {
+    const strength = radio.level();
+    bars.forEach((bar, i) => {
+      const wave = Math.abs(Math.cos(0.005 * now - 0.74 * i));
+      bar.style.transform = `scaleY(${0.1 + strength * (0.22 + wave)})`;
     });
-
-    // Badge pops in with bounce
-    tl.to('.hero-badge', {
-      y: 0,
-      autoAlpha: 1,
-      scale: 1,
-      duration: 0.5,
-      ease: 'back.out(1.7)',
-    })
-      // Title lines reveal upward from behind mask
-      .to(
-        '.hero-title-line',
-        {
-          y: 0,
-          duration: 0.8,
-          stagger: 0.15,
-        },
-        '-=0.2',
-      )
-      // Subtitle slides in from left
-      .to(
-        '.hero-subtitle',
-        {
-          x: 0,
-          autoAlpha: 1,
-          duration: 0.6,
-        },
-        '-=0.4',
-      )
-      // CTA buttons stagger in with overshoot
-      .to(
-        '.hero-cta > *',
-        {
-          y: 0,
-          autoAlpha: 1,
-          duration: 0.5,
-          stagger: 0.12,
-          ease: 'back.out(1.4)',
-        },
-        '-=0.2',
-      )
-      // Orange background decorative box
-      .to(
-        '.hero-deco-bg',
-        {
-          xPercent: 0,
-          yPercent: 0,
-          autoAlpha: 1,
-          duration: 0.7,
-        },
-        '-=0.7',
-      )
-      // Main hero card scales in
-      .to(
-        '.hero-deco-card',
-        {
-          autoAlpha: 1,
-          scale: 1,
-          duration: 0.6,
-        },
-        '-=0.5',
-      )
-      // MH watermark drifts up
-      .to(
-        '.hero-watermark',
-        {
-          autoAlpha: 1,
-          y: 0,
-          scale: 1,
-          duration: 0.8,
-          ease: 'power2.out',
-        },
-        '-=0.3',
-      );
-  }, section);
-
-  return () => ctx.revert();
+    frame = requestAnimationFrame(draw);
+  }
+  frame = requestAnimationFrame(draw);
+  return () => cancelAnimationFrame(frame);
 });
 </script>
 
-<section
-  bind:this={section}
-  class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center"
->
-  <div class="space-y-8">
-    <div class="hero-badge inline-block">
-      <Badge
-        class="rounded-none px-4 py-2 border-2 border-foreground shadow-[var(--shadow-sm)] font-bold uppercase tracking-widest text-xs"
-      >
-        Open for work
-      </Badge>
-    </div>
+<section class="hero" class:playing aria-label="Introduction">
+  <div class="wrap">
+    {#snippet word(name: string, start: number)}
+      {#each [...name] as letter, i}
+        <button
+          class="key"
+          aria-label={`${letter}, play note ${start + i + 1}`}
+          onpointerenter={e => {
+            if (e.pointerType === 'mouse') playKey(e.currentTarget, start + i);
+          }}
+          onclick={e => playKey(e.currentTarget, start + i)}
+        >{letter}</button>
+      {/each}
+    {/snippet}
 
-    <h1
-      class="text-7xl md:text-8xl lg:text-9xl font-black uppercase tracking-tighter leading-none"
-    >
-      <span class="block overflow-hidden pb-2">
-        <span class="hero-title-line block">Digital</span>
-      </span>
-      <span class="block overflow-hidden">
-        <span
-          class="hero-title-line block text-transparent"
-          style="-webkit-text-stroke: 2px var(--foreground);"
-          >Builder<span class="sr-only"
-            >. Mohd Haroon, full stack developer.</span
-          ></span
+    <h1 class="display" class:sr-only={playing}><span>Mohd</span> Haroon</h1>
+    {#if playing}
+      <div class="keys display" role="group" aria-label="Play along on the letters of my name">
+        <span>{@render word('Mohd', 0)}</span> {@render word('Haroon', 4)}
+      </div>
+    {/if}
+    <div class="desk">
+      <div class="intro">
+        <p>Full-stack developer<br/>based in India.</p>
+        <a class="available eyebrow" href="#contact"><i></i>Available for work</a>
+      </div>
+
+      <div class="computer">
+        <svg class="cord" viewBox="0 0 850 320" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <path id="wire" bind:this={cable} d="M35 4 C45 204 79 298 239 268 C354 245 428 130 326 135 C203 142 258 317 499 257 S732 73 865 99" />
+          </defs>
+          <g fill="none" stroke-linecap="round">
+            <use class="grip" href="#wire" stroke="transparent" stroke-width="72" />
+            <use href="#wire" transform="translate(4 10)" stroke="#201303" opacity=".25" stroke-width="15" class="blur-shadow"/>
+            <use href="#wire" stroke="#110f0e" stroke-width="16"/>
+            <use href="#wire" stroke="#292829" stroke-width="12" y="-1"/>
+            <use href="#wire" stroke="#3b3a3a" stroke-width="7" y="-3"/>
+            <use href="#wire" stroke="#706c67" stroke-width="2" y="-4"/>
+          </g>
+        </svg>
+        <button
+          class="machine" bind:this={machine}
+          aria-label={playing ? 'Pause music' : 'Play music'}
+          aria-pressed={playing}
+          onclick={toggle}
         >
-      </span>
-    </h1>
-
-    <p
-      class="hero-subtitle text-xl md:text-2xl font-bold max-w-lg leading-relaxed"
-    >
-      Mohd Haroon — Full Stack Developer crafting production-grade web
-      applications from the ground up.
-    </p>
-
-    <div class="hero-cta flex flex-wrap gap-3 pt-4">
-      <Button
-        href="mailto:me@haroonsaifi.dev"
-        class="px-8 py-4 h-auto border-2 border-foreground font-black uppercase tracking-widest text-base shadow-[var(--shadow-sm)]"
-      >
-        Hit me up
-      </Button>
-      <Button
-        href="https://github.com/HaroonSaifi17"
-        variant="outline"
-        class="px-8 py-4 h-auto border-2 border-foreground bg-card text-foreground font-black uppercase tracking-widest text-base shadow-[var(--shadow-sm)]"
-      >
-        GitHub
-      </Button>
+          <img src="/images/radio.webp" alt="A vintage computer wearing orange headphones" width="1254" height="1254" draggable="false" fetchpriority="high" />
+          <span class="screen" aria-hidden="true">
+            <span class="face" bind:this={face}>
+              <svg viewBox="0 0 200 152" fill="currentColor">
+                <g class="eyes">
+                  <rect x="29" y="5" width="31" height="81" rx="16" />
+                  <rect x="139" y="5" width="31" height="81" rx="16" />
+                </g>
+                <path d="M58 110 Q99 161 141 110" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" />
+              </svg>
+            </span>
+            <span class="bars" bind:this={equalizer}>
+              {#each Array(13) as _, i}
+                <i style:height={45+Math.sin(i*5)*30+'%'}></i>
+              {/each}
+            </span>
+          </span>
+        </button>
+        {#if playing}
+          <span class="tip">↑ Play the letters</span>
+        {/if}
+        <button class="note" onclick={toggle} aria-label={playing ? 'Pause 80 WPM' : 'Play 80 WPM'}>
+          {#if playing}80 WPM<small>Ⅱ Pause</small>{:else}Play music{/if}
+          <svg class="sketch" viewBox="0 0 105 65" fill="none" aria-hidden="true">
+            <path d="M101 3C102 44 52 64 4 48M18 37Q12 42 3 48Q8 54 14 62" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        {#if failed}<span role="status">Audio unavailable</span>{/if}
+      </div>
+    </div>
+    <div class="base">
+      <a href="#work" class="down eyebrow"><span><ArrowDown strokeWidth={1.7} size={21}/></span>View work</a>
+      <div class="local eyebrow"><Globe strokeWidth={1.55} size={19}/> India <span>{time} IST</span></div>
     </div>
   </div>
-
-  <div class="w-full max-w-xl mx-auto lg:max-w-none">
-    <HeroBento />
-  </div>
+  {#if playing && !inView}
+    <button class="pause pill" aria-label="Pause music" onclick={toggle}>Ⅱ &nbsp; 80 WPM</button>
+  {/if}
 </section>
+
+<style>
+  .hero { overflow: clip }
+  .wrap {
+    container-type: inline-size;
+    padding-top: clamp(24px, 2.5vw, 60px);
+    display: flex;
+    flex-direction: column;
+    min-height: min(calc(100svh - var(--nav-height)), 68vw);
+    padding-bottom: clamp(24px, 2.5vw, 55px);
+  }
+  h1:not(.sr-only), .keys {
+    font-size: 19.6cqw;
+    letter-spacing: -.023em;
+    line-height: .97;
+    margin-left: -.029em;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .key {
+    font: inherit;
+    text-transform: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    vertical-align: baseline;
+    transition: color .25s;
+  }
+  .key:focus-visible, .key:active { color: var(--primary) }
+  .desk {
+    pointer-events: none;
+    position: relative;
+    display: grid;
+    place-items: center;
+    margin: -6.8cqw 0 1.8cqw;
+  }
+  .intro, .computer { pointer-events: auto }
+  .tip {
+    position: absolute;
+    top: 8.5cqw;
+    left: 117%;
+    font: 600 clamp(1.2rem, 1.9cqw, 2rem)/1 Caveat, cursive;
+    white-space: nowrap;
+    rotate: -5deg;
+  }
+  .intro {
+    position: absolute;
+    left: 0;
+    top: 10cqw;
+  }
+  .intro p {
+    font-size: clamp(1.45rem, 2.45cqw, 2.65rem);
+    font-weight: 600;
+    line-height: 1.09;
+    letter-spacing: -.055em;
+  }
+  .available {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 1.5rem;
+    gap: .7rem;
+  }
+  .available i {
+    display: block;
+    width: 9px;
+    height: 9px;
+    background: #26ad53;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px #26ad5320;
+    margin-left: 4px;
+  }
+  .available:hover { text-decoration: underline; text-underline-offset: 5px }
+  .computer {
+    width: clamp(29cqw, 50svh, 38cqw);
+    position: relative;
+    isolation: isolate;
+  }
+  .computer::before, .computer::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    inset: 82% -12% -9%;
+    transform: rotate(-2deg);
+    background: radial-gradient(ellipse, #4220065e 0, #512f1021 42%, transparent 68%);
+    filter: blur(8px);
+  }
+  .computer::after {
+    inset: 86% 8% -2% 12%;
+    background: #23170982;
+    border-radius: 50%;
+    transform: rotate(3deg);
+    filter: blur(9px);
+  }
+  .machine {
+    position: relative;
+    display: block;
+    width: 100%;
+    z-index: 1;
+    border-radius: 35%;
+  }
+  .machine img { width: 100%; user-select: none }
+  .cord {
+    position: absolute;
+    left: 84%;
+    top: 73%;
+    width: max(49vw, 52cqw);
+    height: 32%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cord .grip {
+      pointer-events: stroke;
+      touch-action: none;
+      cursor: grab;
+    }
+    .cord:active .grip { cursor: grabbing }
+  }
+  .blur-shadow { filter: blur(6px) }
+  .screen {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    inset: 34% 39% 30% 19%;
+    color: #fff5d6;
+    transform: rotate(2.6deg) skewX(-1deg);
+    border-radius: 16%;
+    overflow: hidden;
+    background: radial-gradient(ellipse, #ffb35a12, transparent 66%);
+  }
+  .screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(transparent 0 2px, #0002 2px 3px);
+  }
+  .face {
+    width: 60%;
+    transition: transform .28s cubic-bezier(.2,.6,.3,1);
+    filter: drop-shadow(0 0 4px #ffcb7c94);
+  }
+  .eyes {
+    transform-origin: 50% 31%;
+    animation: blink 5.4s infinite;
+  }
+  @keyframes blink {
+    0%, 54%, 58%, 100% { transform: scaleY(1) }
+    56% { transform: scaleY(.05) }
+  }
+  .bars {
+    position: absolute;
+    inset: 8% 12%;
+    display: none;
+    gap: 3%;
+    align-items: center;
+  }
+  .bars i {
+    flex: 1;
+    background: currentColor;
+    box-shadow: 0 0 8px #ffcb7c80;
+    border-radius: 40px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sketch path {
+      stroke-dasharray: 175;
+      animation: draw .65s .35s ease-out backwards;
+    }
+    .face { animation: wake .55s ease-out }
+  }
+  @keyframes draw { from { stroke-dashoffset: 175 } }
+  @keyframes wake {
+    0% { clip-path: inset(49% 0); opacity: .4 }
+    35% { clip-path: inset(47% 0) }
+    100% { clip-path: inset(0); opacity: 1 }
+  }
+  .playing .face { visibility: hidden }
+  .playing .bars { display: flex }
+  .note {
+    position: absolute;
+    top: max(37%, 11.3cqw);
+    left: 118%;
+    font: 600 clamp(22px, 2.25cqw, 38px)/1 Caveat, cursive;
+    white-space: nowrap;
+    transform: rotate(-7deg);
+    transition: transform .24s;
+  }
+  .playing .note { top: max(41%, 13cqw) }
+  .note small { display: block; font: 600 .55em var(--font-sans); letter-spacing: -.03em; margin-top: .4em }
+  .sketch {
+    position: absolute;
+    top: 100%;
+    right: 74%;
+    width: 78%;
+    transform: rotate(5deg);
+  }
+  .note:hover { transform: rotate(-3deg) scale(1.045) }
+  .base, .down, .local { display: flex; align-items: center }
+  .base { justify-content: space-between; margin-top: auto; padding-top: 1.2cqw }
+  .down, .local { gap: .75rem }
+  .local span { padding-left: .75rem; border-left: 1px solid var(--line) }
+  .down span {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid;
+    transition: background .3s, border-color .3s;
+  }
+  .down:hover span { background: var(--primary); color: #181716; border-color: var(--primary) }
+  .pause {
+    position: fixed;
+    bottom: 22px;
+    left: var(--gutter);
+    z-index: 10;
+    border: 1px solid var(--background);
+    font-size: .88rem;
+  }
+  .computer [role="status"] { position: absolute; top: 100%; left: 30% }
+  :global(html:not(.js)) .note, :global(html:not(.js)) .local { display:none }
+  @media(max-width: 960px) {
+    .intro p { font-size: 2.9cqw }
+    .available { margin-top: 1rem; font-size: .69rem }
+    .note { left: 113% }
+  }
+  @media (max-width:720px) {
+    .wrap { padding-top: 4vw; min-height: min(calc(100svh - var(--nav-height)), 184vw) }
+    .desk { margin-top: -4cqw; display: flex; flex-direction: column-reverse; gap: 8cqw }
+    .computer { width: min(71cqw, 45svh); min-width: 57cqw; align-self: flex-start; margin-left: 4cqw }
+    .intro { position: static; display: flex; align-items: end; justify-content: space-between; width:100% }
+    .intro p { font-size: 5.6cqw }
+    .available { font-size: 2.81cqw; gap: .5rem; margin: 0 0 .25rem }
+    .available i { width: 7px; height: 7px; box-shadow: 0 0 0 3px #26ad5320 }
+    .tip { font-size: 4.8cqw; left: 101%; top: 16%; white-space: normal; width: 24cqw; text-align: center }
+    .playing .note { top: 43% }
+    .note { left: 101%; top: 27%; font-size: 5.7cqw; white-space: normal; width: 24cqw; }
+    .sketch { width: 53%; right: 40%; top: 110%; transform: rotate(-11deg) }
+    .cord { width: 95cqw; height: 30%; }
+    .base { padding-top: 8cqw }
+    .down, .local { font-size: clamp(.685rem, 2.6cqw, .75rem); gap: .42rem }
+    .local span { padding-left: .45rem }
+    .down span { width: 32px; height: 32px }
+  }
+  @media(max-width: 520px) {
+    h1:not(.sr-only), .keys { font-size: 36cqw; line-height: .94 }
+    h1 span, .keys > span { display: block; margin-right: 0 }
+    .desk { margin-top: -6cqw }
+  }
+</style>

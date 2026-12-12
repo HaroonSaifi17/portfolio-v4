@@ -1,21 +1,13 @@
 ---
+import type { CollectionEntry } from 'astro:content';
 import Layout from './Layout.astro';
-import Navbar from '../components/Navbar.svelte';
-import Footer from '../components/Footer.svelte';
-import BackToTop from '../components/BackToTop.svelte';
-import { getCollection } from 'astro:content';
+import Article from '../components/mdx/Article.astro';
 
-interface Props {
-  title: string;
-  description: string;
-  pubDate: Date;
-  updatedDate?: Date;
-  heroImage?: string;
-  slug?: string;
-  tags?: string[];
-  wordCount?: number;
-  readingTimeMinutes?: number;
-}
+type Props = CollectionEntry<'blog'>['data'] & {
+  slug: string;
+  wordCount: number;
+  readingTimeMinutes: number;
+};
 
 const {
   title,
@@ -28,49 +20,27 @@ const {
   wordCount,
   readingTimeMinutes,
 } = Astro.props;
-const transitionId =
-  slug ?? `blog-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 
-const allPosts = (await getCollection('blog')).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
-const currentIndex = allPosts.findIndex((post) => post.id === slug);
-const prevPost = currentIndex >= 0 ? allPosts[currentIndex + 1] : undefined;
-const nextPost = currentIndex > 0 ? allPosts[currentIndex - 1] : undefined;
-
-const otherPosts = allPosts.filter((p) => p.id !== slug);
-const relatedPosts = otherPosts
-  .map((p) => {
-    const shared = (p.data.tags ?? []).filter((t) =>
-      (tags ?? []).includes(t),
-    ).length;
-    return { post: p, shared };
-  })
-  .sort(
-    (a, b) =>
-      b.shared - a.shared ||
-      b.post.data.pubDate.valueOf() - a.post.data.pubDate.valueOf(),
-  )
-  .slice(0, 3)
-  .map((entry) => entry.post);
-const allRecentPosts = otherPosts
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 3);
-const finalRelated = relatedPosts.length > 0 ? relatedPosts : allRecentPosts;
-
-function formatDate(date: Date) {
-  return date.toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
-}
+const covers: Record<string, { image: string; width: number; height: number }> =
+  {
+    '/images/angular-19-thumbnail.webp': {
+      image: '/images/og-angular.jpg',
+      width: 1100,
+      height: 619,
+    },
+    '/images/azure-thumbnail.webp': {
+      image: '/images/og-azure.jpg',
+      width: 1200,
+      height: 514,
+    },
+  };
+const cover = heroImage ? covers[heroImage] : undefined;
 ---
 
 <Layout
   title={title.length > 55 ? title : `${title} | Mohd Haroon`}
   description={description}
-  image={heroImage ?? '/images/og-default.png'}
+  image={cover?.image ?? heroImage ?? '/images/og-default.png'}
   imageAlt={`${title} — cover image`}
   type="article"
   schemaType="BlogPosting"
@@ -84,246 +54,10 @@ function formatDate(date: Date) {
   breadcrumbs={[
     { name: 'Home', item: '/' },
     { name: 'Blog', item: '/blog' },
-    { name: title, item: `/blog/${slug ?? ''}` },
+    { name: title, item: `/blog/${slug}` },
   ]}
 >
-  <Navbar client:load />
-
-  <article
-    id="top"
-    class="max-w-3xl mx-auto px-6 py-20"
-    transition:name={`blog-card-${transitionId}`}
-  >
-    <header class="mb-16 space-y-6">
-      <a
-        href="/blog"
-        class="post-back inline-block font-black uppercase tracking-widest text-sm border-b-2 border-foreground nav-link-hover"
-      >
-        &larr; All Posts
-      </a>
-
-      <h1
-      class="post-title text-4xl md:text-6xl font-black uppercase tracking-tight leading-tight"
-      transition:name={`blog-title-${transitionId}`}
-      >
-        {title}
-      </h1>
-
-      <div class="post-meta flex flex-wrap gap-4 items-center">
-        <span
-          class="font-black uppercase tracking-widest bg-foreground text-background px-3 py-1 text-sm"
-          transition:name={`blog-date-${transitionId}`}
-        >
-          {formatDate(pubDate)}
-        </span>
-        {
-          updatedDate && (
-            <span class="font-bold text-muted-foreground text-sm uppercase tracking-widest">
-              Updated {formatDate(updatedDate)}
-            </span>
-          )
-        }
-        <a
-          href={`https://github.com/HaroonSaifi17/portfolio-v4/edit/master/src/content/blog/${slug}.mdx`}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="ml-auto flex items-center gap-1.5 font-bold text-xs uppercase tracking-widest hover:text-primary transition-colors"
-          title="Suggest an edit on GitHub"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
-          <span class="max-sm:hidden">Edit Post</span>
-        </a>
-      </div>
-
-      {tags && tags.length > 0 && (
-        <div class="flex flex-wrap gap-3 mt-6 mb-6 pt-6 border-t-2 border-foreground/10">
-          {tags.map((tag) => (
-            <span class="text-xs font-black uppercase tracking-widest px-3 py-1.5 border-2 border-foreground bg-card shadow-[var(--shadow-sm)]">
-              {tag}
-            </span>
-          ))}
-        </div>
-      )}
-
-      {
-        heroImage && (
-          <img
-            src={heroImage}
-            alt={`${title} — ${description}`}
-            class="post-hero w-full border-2 border-foreground shadow-[var(--shadow-lg)]"
-            loading="eager"
-            decoding="async"
-            fetchpriority="high"
-            transition:name={`blog-hero-${transitionId}`}
-          />
-        )
-      }
-    </header>
-
-    <div class="post-content prose prose-lg max-w-none">
-      <slot />
-    </div>
-
-    <nav class="post-pagination mt-16 border-t-2 border-foreground pt-8">
-      {prevPost ? (
-        <a
-          href={`/blog/${prevPost.id}`}
-          class="post-nav-link"
-          data-astro-prefetch
-        >
-          <span class="post-nav-label">Previous</span>
-          <span class="post-nav-title">{prevPost.data.title}</span>
-        </a>
-      ) : (
-        <span class="post-nav-link post-nav-link--disabled" aria-hidden="true">
-          <span class="post-nav-label">Previous</span>
-          <span class="post-nav-title">—</span>
-        </span>
-      )}
-
-      {nextPost ? (
-        <a
-          href={`/blog/${nextPost.id}`}
-          class="post-nav-link post-nav-link--next"
-          data-astro-prefetch
-        >
-          <span class="post-nav-label">Next</span>
-          <span class="post-nav-title">{nextPost.data.title}</span>
-        </a>
-      ) : (
-        <span class="post-nav-link post-nav-link--disabled" aria-hidden="true">
-          <span class="post-nav-label">Next</span>
-          <span class="post-nav-title">—</span>
-        </span>
-      )}
-    </nav>
-
-    {
-      finalRelated.length > 0 && (
-        <section
-          class="related-posts mt-10"
-          aria-labelledby="related-heading"
-        >
-          <h2
-            id="related-heading"
-            class="text-2xl md:text-3xl font-black uppercase tracking-tight border-b-2 border-foreground pb-2 mb-6"
-          >
-            Related Posts
-          </h2>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {finalRelated.map((p) => (
-              <a
-                href={`/blog/${p.id}`}
-                class="related-card group flex flex-col items-start border-2 border-foreground bg-card p-5 shadow-[var(--shadow-sm)] content-card"
-                data-astro-prefetch
-                transition:name={`blog-card-${p.id}`}
-              >
-                <span
-                  class="font-black uppercase tracking-widest bg-foreground text-background px-2 py-1 text-xs"
-                  transition:name={`blog-date-${p.id}`}
-                >
-                  {formatDate(p.data.pubDate)}
-                </span>
-                <h3 class="text-lg font-bold uppercase tracking-tight mt-3 mb-2 leading-tight">
-                  {p.data.title}
-                </h3>
-                <p class="text-sm font-medium text-muted-foreground leading-relaxed line-clamp-3">
-                  {p.data.description}
-                </p>
-              </a>
-            ))}
-          </div>
-        </section>
-      )
-    }
-  </article>
-
-  <BackToTop client:only="svelte" />
-
-  <Footer />
+  <Article collection="blog" {...Astro.props} heroSize={cover}>
+    <slot />
+  </Article>
 </Layout>
-
-<style>
-  .post-pagination {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-  }
-
-  .post-nav-link {
-    border: 2px solid var(--border);
-    background: var(--card);
-    padding: 16px 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    box-shadow: var(--shadow-sm);
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-  }
-
-  .post-nav-link:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: var(--shadow-lg);
-    border-color: var(--primary);
-  }
-
-  .post-nav-link--next {
-    text-align: right;
-  }
-
-  .post-nav-label {
-    font-size: 0.75rem;
-    font-weight: 800;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--muted-foreground);
-  }
-
-  .post-nav-title {
-    font-size: 1.05rem;
-    font-weight: 900;
-    text-transform: uppercase;
-    letter-spacing: -0.02em;
-  }
-
-  .post-nav-link--disabled {
-    opacity: 0.5;
-    box-shadow: none;
-  }
-
-  .back-to-top {
-    position: fixed;
-    right: 20px;
-    bottom: 24px;
-    width: 44px;
-    height: 44px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border: 2px solid var(--border);
-    background: var(--card);
-    font-size: 20px;
-    font-weight: 900;
-    box-shadow: var(--shadow-sm);
-    z-index: 40;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-  }
-
-  .back-to-top:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: var(--shadow-lg);
-    border-color: var(--primary);
-  }
-
-  @media (max-width: 640px) {
-    .post-pagination {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .post-nav-link {
-      transition: none;
-    }
-  }
-</style>

@@ -11,50 +11,23 @@ import Footer from '../components/Footer.svelte';
 >
   <Navbar client:load />
 
-  <main class="max-w-4xl mx-auto px-6 py-32 text-center space-y-10">
-    <p
-      class="font-black uppercase tracking-widest text-sm text-muted-foreground"
-    >
-      Error 404
-    </p>
-
-    <h1
-      class="text-[clamp(4rem,12vw,9rem)] font-black uppercase tracking-tighter leading-none"
-    >
-      Off the<br />Map.
-    </h1>
-
-    <p
-      class="text-xl md:text-2xl font-bold max-w-2xl mx-auto border-l-4 border-primary pl-6 text-left"
-    >
-      The page you tried to reach does not exist. It may have been moved,
-      renamed, or never existed in the first place.
-    </p>
-
-    <div class="flex flex-wrap justify-center gap-4 pt-4">
-      <a
-        href="/"
-        class="inline-flex items-center gap-2 px-6 py-3 text-sm font-black uppercase tracking-wider border-2 border-foreground bg-foreground text-background shadow-[var(--shadow-sm)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_0px_var(--border)] transition-all duration-200"
-        data-astro-prefetch
-      >
-        &larr; Home
-      </a>
-      <a
-        href="/blog"
-        class="inline-flex items-center gap-2 px-6 py-3 text-sm font-black uppercase tracking-wider border-2 border-foreground bg-card shadow-[var(--shadow-sm)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_0px_var(--border)] hover:border-primary transition-all duration-200"
-        data-astro-prefetch
-      >
-        Read the Blog
-      </a>
-      <a
-        href="/case-studies"
-        class="inline-flex items-center gap-2 px-6 py-3 text-sm font-black uppercase tracking-wider border-2 border-foreground bg-card shadow-[var(--shadow-sm)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_0px_var(--border)] hover:border-primary transition-all duration-200"
-        data-astro-prefetch
-      >
-        See Case Studies
-      </a>
+  <main class="wrap" id="main">
+    <h1 class="display">404<span>**</span></h1>
+    <p>Page missing. Once, I deleted a wildcard route and <a href="/blog/i-tried-azure-web-app-and-its-frustrating">took my portfolio offline</a>.</p>
+    <div class="archive-links">
+      <a href="/" class="nav-link-hover">← Home</a>
+      <a href="/blog" class="nav-link-hover">Blog ↗</a>
+      <a href="/case-studies" class="nav-link-hover">Case studies ↗</a>
     </div>
   </main>
-
-  <Footer client:visible animate />
+  <Footer />
 </Layout>
+
+<style>
+  main { padding-top: clamp(48px, 7vw, 132px) }
+  h1 { font-size: min(33vw, 38svh); line-height: 1 }
+  h1 span { color: var(--primary); font-family: var(--font-mono); letter-spacing: -.1em; font-size: .68em; vertical-align: top }
+  p { font-size: clamp(1.5rem, 3vw, 3.6rem); font-weight: 550; line-height: 1.15; max-width: 35ch; margin-block: 1.2em; letter-spacing: -.04em }
+  p a { text-decoration: underline; text-underline-offset: .15em }
+  .archive-links { gap: 1.3rem }
+</style>

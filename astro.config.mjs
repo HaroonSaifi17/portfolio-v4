@@ -1,13 +1,13 @@
 // @ts-check
 
 import { EventEmitter } from 'node:events';
+
 EventEmitter.defaultMaxListeners = 50;
 
-import mdx from '@astrojs/mdx';
-import sitemap from '@astrojs/sitemap';
-
-import svelte from '@astrojs/svelte';
 import { unified } from '@astrojs/markdown-remark';
+import mdx from '@astrojs/mdx';
+import sitemap, { ChangeFreqEnum } from '@astrojs/sitemap';
+import svelte from '@astrojs/svelte';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import rehypePrettyCode from 'rehype-pretty-code';
@@ -67,7 +67,8 @@ export default defineConfig({
         return {
           ...item,
           priority,
-          changefreq: isHome ? 'weekly' : isList ? 'weekly' : 'monthly',
+          changefreq:
+            isHome || isList ? ChangeFreqEnum.WEEKLY : ChangeFreqEnum.MONTHLY,
         };
       },
     }),

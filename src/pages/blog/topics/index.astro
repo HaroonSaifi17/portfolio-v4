@@ -2,43 +2,10 @@
 import Layout from '../../../layouts/Layout.astro';
 import Navbar from '../../../components/Navbar.svelte';
 import Footer from '../../../components/Footer.svelte';
-import { getCollection } from 'astro:content';
 
-const posts = await getCollection('blog');
-const studies = await getCollection('case-studies');
+import { getTopics } from '../../../lib/topics';
 
-const tagCounts = new Map<
-  string,
-  { count: number; type: 'blog' | 'case-studies' | 'both' }
->();
-for (const post of posts) {
-  for (const tag of post.data.tags ?? []) {
-    const entry = tagCounts.get(tag) ?? { count: 0, type: 'blog' };
-    entry.count += 1;
-    entry.type = entry.type === 'case-studies' ? 'both' : 'blog';
-    tagCounts.set(tag, entry);
-  }
-}
-for (const study of studies) {
-  for (const tag of study.data.tags ?? []) {
-    const entry = tagCounts.get(tag) ?? { count: 0, type: 'case-studies' };
-    entry.count += 1;
-    entry.type = entry.type === 'blog' ? 'both' : 'case-studies';
-    tagCounts.set(tag, entry);
-  }
-}
-
-const tags = Array.from(tagCounts.entries())
-  .map(([name, info]) => ({ name, ...info }))
-  .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-
-function formatDate(date: Date) {
-  return date.toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
-}
+const tags = await getTopics();
 ---
 
 <Layout
@@ -62,34 +29,38 @@ function formatDate(date: Date) {
 >
   <Navbar client:load />
 
-  <main class="max-w-5xl mx-auto px-6 py-20 space-y-12">
-    <header class="space-y-4">
-      <h1 class="page-title text-5xl md:text-7xl font-black uppercase tracking-tighter">
-        Topics
-      </h1>
-      <p class="page-subtitle text-xl font-bold max-w-2xl border-l-2 border-primary pl-6">
-        Every tag used across my engineering blog and case studies. Pick a
-        topic to see all related work.
-      </p>
+  <main class="wrap archive" id="main">
+    <header class="archive-head">
+      <h1 class="display">Topics</h1>
+      <div class="archive-links"><a class="nav-link-hover" href="/blog">All posts ↗</a></div>
     </header>
-
-    <div class="flex flex-wrap gap-3">
-      {
-        tags.map((tag) => (
-          <a
-            href={`/blog/topics/${tag.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
-            class="inline-flex items-center gap-2 px-4 py-2 text-sm font-extrabold uppercase tracking-wider border-2 border-foreground bg-card shadow-[var(--shadow-sm)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_0px_var(--border)] hover:border-primary transition-all duration-200"
-            data-astro-prefetch
-          >
-            <span>{tag.name}</span>
-            <span class="text-xs font-black bg-foreground text-background px-1.5 py-0.5">
-              {tag.count}
-            </span>
+    <ul>
+      {tags.map(tag => (
+        <li>
+          <a href={`/blog/topics/${tag.slug}`} data-astro-prefetch>
+            {tag.name}<span class="eyebrow">{tag.count}</span>
           </a>
-        ))
-      }
-    </div>
+        </li>
+      ))}
+    </ul>
   </main>
 
-  <Footer client:visible animate />
+  <Footer />
 </Layout>
+
+<style>
+  ul { display:grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 315px), 1fr)); column-gap: 4vw }
+  a:not(.nav-link-hover) {
+    display:flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-top: 1px solid var(--line);
+    padding: .9em 0;
+    gap: .75rem;
+    font-size: clamp(1.45rem, 2vw, 1.95rem);
+    letter-spacing: -.05em;
+    font-weight: 575;
+    transition: padding .3s;
+  }
+  li a:hover { padding-left: 10px; border-color: var(--primary) }
+</style>

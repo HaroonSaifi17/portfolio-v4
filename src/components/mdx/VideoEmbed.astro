@@ -13,7 +13,7 @@ const { src, title, type = 'video/mp4' } = Astro.props;
   muted
   playsinline
   preload="metadata"
-  class="w-full rounded-lg border-2 border-foreground shadow-[var(--shadow-lg)] my-8 block"
+  aria-label={title}
 >
   <source src={src} type={type} />
   Your browser does not support the video tag.

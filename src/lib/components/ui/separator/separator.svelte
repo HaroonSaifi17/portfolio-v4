@@ -1,5 +1,6 @@
 <script lang="ts">
-import type { Separator as SeparatorPrimitive } from 'bits-ui';
+// biome-ignore lint/style/useImportType: SeparatorPrimitive.Root is rendered in the template.
+import { Separator as SeparatorPrimitive } from 'bits-ui';
 import { cn } from '$lib/utils.js';
 
 let {

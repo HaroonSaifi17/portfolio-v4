@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import displayFont from '@fontsource/anton/files/anton-latin-400-normal.woff2?url';
+import bodyFont from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url';
 import Analytics from '@vercel/analytics/astro';
 import { ClientRouter } from 'astro:transitions';
 
@@ -146,7 +148,7 @@ const websiteSchema = {
     '@type': 'SearchAction',
     target: {
       '@type': 'EntryPoint',
-      urlTemplate: `${site.toString()}/blog?q={search_term_string}`,
+      urlTemplate: `${site.toString()}blog?q={search_term_string}`,
     },
     'query-input': 'required name=search_term_string',
   },
@@ -258,23 +260,20 @@ const schemaJSON = JSON.stringify(schemaGraph).replace(/</g, '\\u003c');
 
 const siteName = 'Mohd Haroon Portfolio';
 const ogLocale = 'en_US';
-const titleParts = title.split('|').map((s) => s.trim());
-const baseTitle = titleParts[0];
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <script is:inline>
-      document.documentElement.classList.add('js');
-    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#ff4d00" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#ff6d33" media="(prefers-color-scheme: dark)" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#f7f5ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#191917" media="(prefers-color-scheme: dark)" />
+    <link rel="preload" as="font" href={bodyFont} type="font/woff2" crossorigin="anonymous" />
+    {type !== 'article' && <link rel="preload" as="font" href={displayFont} type="font/woff2" crossorigin="anonymous" />}
     <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="canonical" href={canonical} />
@@ -298,7 +297,7 @@ const baseTitle = titleParts[0];
     <meta property="og:locale" content={ogLocale} />
     <meta property="og:image" content={imageUrl} />
     <meta property="og:image:secure_url" content={imageUrl} />
-    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:type" content={imageUrl.endsWith('.jpg') ? 'image/jpeg' : imageUrl.endsWith('.webp') ? 'image/webp' : 'image/png'} />
     <meta property="og:image:width" content={String(imageWidth)} />
     <meta property="og:image:height" content={String(imageHeight)} />
     <meta property="og:image:alt" content={imageAlt} />
@@ -337,58 +336,37 @@ const baseTitle = titleParts[0];
     <ClientRouter />
     <script is:inline>
       function applyTheme() {
-        var theme = localStorage.getItem('theme');
-        var palette = localStorage.getItem('palette');
-        var isDark = theme === 'dark';
-        var root = document.documentElement;
-        root.classList.toggle('dark', isDark);
-        if (palette) {
-          root.setAttribute('data-theme', palette);
-        } else {
-          root.removeAttribute('data-theme');
-        }
-      }
-
-      function setPalette(palette) {
-        var root = document.documentElement;
-
-        if (!palette || palette === 'default') {
-          root.removeAttribute('data-theme');
-          localStorage.removeItem('palette');
-          return;
-        }
-
-        root.setAttribute('data-theme', palette);
-        localStorage.setItem('palette', palette);
-      }
-
-      function scrollToHash() {
-        var hash = window.location.hash;
-        if (!hash) return;
-        var el = document.querySelector(hash);
-        if (!el) return;
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.documentElement.classList.add('js');
+        try {
+          var root = document.documentElement;
+          root.classList.toggle('dark', localStorage.getItem('theme') === 'dark');
+          var palette = localStorage.getItem('palette');
+          if (palette) root.setAttribute('data-theme', palette);
+          else root.removeAttribute('data-theme');
+        } catch {}
       }
 
       applyTheme();
-      window.addEventListener('load', scrollToHash);
-      document.addEventListener('astro:after-swap', () => {
-        applyTheme();
-        requestAnimationFrame(scrollToHash);
-      });
+      document.addEventListener('astro:after-swap', applyTheme);
       document.addEventListener('click', function (e) {
-        var target = e.target;
-        if (!(target instanceof Element)) return;
-        var seed = target.closest('[data-palette]');
+        if (!(e.target instanceof Element)) return;
+        var seed = e.target.closest('[data-palette]');
         if (!seed) return;
         var palette = seed.getAttribute('data-palette');
-        setPalette(palette);
+        var root = document.documentElement;
+        if (palette === 'default') root.removeAttribute('data-theme');
+        else root.setAttribute('data-theme', palette);
+        try {
+          if (palette === 'default') localStorage.removeItem('palette');
+          else localStorage.setItem('palette', palette);
+        } catch {}
       });
     </script>
   </head>
-  <body class="selection:bg-primary selection:text-primary-foreground">
+  <body id="top" class="selection:bg-primary selection:text-primary-foreground">
+    <a href="#main" class="skip">Skip to content</a>
     <slot />
 
-    <Analytics />
+    {process.env.VERCEL && <Analytics />}
   </body>
 </html>

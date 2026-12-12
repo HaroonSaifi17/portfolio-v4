@@ -1,0 +1,136 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BackToTop from '../BackToTop.svelte';
+import Footer from '../Footer.svelte';
+import Navbar from '../Navbar.svelte';
+import Publication from './Publication.astro';
+import ReadingLinks from './ReadingLinks.astro';
+import '../../styles/reading.css';
+
+type Props = CollectionEntry<'blog'>['data'] &
+  Partial<CollectionEntry<'case-studies'>['data']> & {
+    collection: 'blog' | 'case-studies';
+    slug: string;
+    heroSize?: { width: number; height: number };
+    readingTimeMinutes: number;
+  };
+
+const {
+  collection,
+  slug,
+  title,
+  description,
+  pubDate,
+  updatedDate,
+  tags = [],
+  category,
+  heroImage,
+  heroImageCrop,
+  heroImagePosition,
+  heroSize,
+  readingTimeMinutes,
+  role,
+  timeline,
+  stack,
+  liveUrl,
+  repoUrl,
+} = Astro.props;
+
+const blog = collection === 'blog';
+const prefix = blog ? 'blog' : 'case-study';
+const disk =
+  slug === 'meowfi-dapp'
+    ? 'disk-0'
+    : slug === 'prepzone-platform'
+      ? 'disk-1'
+      : undefined;
+---
+
+<Navbar client:load />
+<main id="main">
+  <article class="reading">
+    <header class="reading-head" transition:name={`${prefix}-card-${slug}`}>
+      <div class="reading-line eyebrow">
+        <a href={`/${collection}`} class="reading-back nav-link-hover" data-astro-prefetch>
+          <span aria-hidden="true">←</span> {blog ? 'All posts' : 'All case studies'}
+        </a>
+        <span class="reading-duration">{readingTimeMinutes} min read</span>
+      </div>
+      <div class="reading-title">
+        <h1 tabindex="-1" transition:name={`${prefix}-title-${slug}`}>{title}</h1>
+        {disk && <span aria-hidden="true" class:list={['disk', disk]} style={`view-transition-name: floppy-${slug}`} />}
+      </div>
+      {
+        heroImage && (
+          <img
+            src={heroImage}
+            width={heroSize?.width}
+            height={heroSize?.height}
+            alt={`${title} — ${description}`}
+            class:list={['reading-cover', { crop: heroImageCrop, 'align-top': heroImagePosition === 'top' }]}
+            loading="eager"
+            decoding="async"
+            fetchpriority="high"
+            transition:name={`${prefix}-hero-${slug}`}
+          />
+        )
+      }
+    </header>
+
+    <div class="reading-spread">
+      <aside
+        aria-label={blog ? 'Article details' : 'Project details'}
+        class:list={['reading-margin', {
+          'reading-byline': blog && !(updatedDate && updatedDate > pubDate),
+          'reading-project': !blog,
+        }]}
+      >
+        {disk && <span aria-hidden="true" class:list={['disk', disk]} style={`view-transition-name: floppy-${slug}`} />}
+        {blog ? (
+          <Publication {pubDate} {updatedDate} {tags} {prefix} {slug} />
+        ) : (
+          <dl>
+            {category && <div><dt class="eyebrow">Field</dt><dd>{category}</dd></div>}
+            {timeline && <div><dt class="eyebrow">Timeline</dt><dd>{timeline}</dd></div>}
+            {role && <div class="reading-wide"><dt class="eyebrow">Role</dt><dd>{role}</dd></div>}
+            {stack && stack.length > 0 && (
+              <div class="reading-wide">
+                <dt class="eyebrow">Stack</dt>
+                <dd>{stack.join(', ')}</dd>
+              </div>
+            )}
+          </dl>
+        )}
+        <div class="reading-actions">
+          {blog && (
+            <a href={`https://github.com/HaroonSaifi17/portfolio-v4/edit/master/src/content/blog/${slug}.mdx`}
+              target="_blank" rel="noopener noreferrer" title="Suggest an edit on GitHub">
+              Edit post <span aria-hidden="true">↗</span>
+            </a>
+          )}
+          {liveUrl && (
+            <a href={liveUrl} target="_blank" rel="noopener noreferrer">
+              Live project <span aria-hidden="true">↗</span>
+            </a>
+          )}
+          {repoUrl && (
+            <a href={repoUrl} target="_blank" rel="noopener noreferrer">
+              Source code <span aria-hidden="true">↗</span>
+            </a>
+          )}
+        </div>
+      </aside>
+      <div class="reading-copy prose prose-lg max-w-none">
+        <slot />
+      </div>
+    </div>
+    {!blog && (
+      <aside aria-label="Publication details" class="reading-margin reading-colophon">
+        <Publication {pubDate} {updatedDate} {tags} {prefix} {slug} />
+      </aside>
+    )}
+  </article>
+  <ReadingLinks collection={collection} slug={slug} />
+</main>
+<BackToTop client:only="svelte" />
+<Footer />

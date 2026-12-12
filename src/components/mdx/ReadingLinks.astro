@@ -1,0 +1,60 @@
+---
+import { getCollection } from 'astro:content';
+
+interface Props {
+  collection: 'blog' | 'case-studies';
+  slug: string;
+}
+
+const { collection, slug } = Astro.props;
+const blog = collection === 'blog';
+const prefix = blog ? 'blog' : 'case-study';
+const entries = (await getCollection(collection)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const index = entries.findIndex((entry) => entry.id === slug);
+const current = entries[index];
+const adjacent = [
+  { label: 'Previous', entry: entries[index + 1] },
+  { label: 'Next', entry: entries[index - 1] },
+];
+const tags = new Set(current.data.tags?.map((tag) => tag.toLowerCase()));
+const related = entries
+  .filter((_, i) => Math.abs(i - index) > 1)
+  .map((entry) => {
+    const common =
+      entry.data.tags?.filter((tag) => tags.has(tag.toLowerCase())).length ?? 0;
+    const sameCategory =
+      entry.data.category && entry.data.category === current.data.category;
+    return { entry, score: common * 2 + (sameCategory ? 1 : 0) };
+  })
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 3);
+---
+
+<div class="reading reading-more">
+  {entries.length > 1 && (
+    <nav class="reading-turn" aria-label={blog ? 'Adjacent posts' : 'Adjacent case studies'}>
+      {adjacent.map(({ entry, label }) => entry && (
+        <a href={`/${collection}/${entry.id}`} rel={label === 'Next' ? 'next' : 'prev'} data-astro-prefetch>
+          <span class="eyebrow">{label === 'Previous' && '← '}{label}{label === 'Next' && ' →'}</span>
+          <span transition:name={`${prefix}-title-${entry.id}`}>{entry.data.title}</span>
+        </a>
+      ))}
+    </nav>
+  )}
+  {related.length > 0 && (
+    <section class="reading-related" aria-labelledby="related-heading">
+      <h2 class="eyebrow" id="related-heading">{blog ? 'Related posts' : 'Related case studies'}</h2>
+      {related.map(({entry}) => (
+        <a href={`/${collection}/${entry.id}`} data-astro-prefetch transition:name={`${prefix}-card-${entry.id}`}>
+          <time class="eyebrow" datetime={entry.data.pubDate.toISOString()} transition:name={`${prefix}-date-${entry.id}`}>
+            {entry.data.pubDate.toLocaleDateString('en-GB', { month: 'short', day: '2-digit', year: 'numeric', timeZone: 'Asia/Kolkata' })}
+          </time>
+          <h3 transition:name={`${prefix}-title-${entry.id}`}>{entry.data.title}</h3>
+          <span aria-hidden="true">→</span>
+        </a>
+      ))}
+    </section>
+  )}
+</div>
