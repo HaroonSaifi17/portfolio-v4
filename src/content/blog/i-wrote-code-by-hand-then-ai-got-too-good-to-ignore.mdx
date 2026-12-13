@@ -1,49 +1,57 @@
 ---
 title: "I wrote code by hand. Then AI got too good to ignore."
-description: "OpenCode gets half my terminal now. I recorded how I use it alongside Neovim and tmux, and wrote about what it costs on a student budget."
+description: "OpenCode shares half my terminal now. Why I moved past Neovim purism, how my tmux and Hyprland workflow runs, what tokens cost on a student budget, and why skill alone no longer separates profiles."
 pubDate: "2026-05-02"
-updatedDate: "2026-12-12"
+updatedDate: "2026-12-13"
 category: "AI"
-tags: ["ai", "workflow", "dev"]
+tags: ["AI", "Workflow", "Dev"]
 ---
 
 import VideoEmbed from "../../components/mdx/VideoEmbed.astro";
 
-I got my typing speed up to 80 words per minute because I wanted to write code faster.
+I started in 2021 when AI was just background noise. I got my typing speed up to 80 words per minute because the keyboard was my primary tool and I took pride in knowing what every line of code did.
 
-Now I spend a good part of my day reading code I didn’t type.
+Now a good part of my day is spent reading diffs I didn’t type.
 
-In July 2025 I wrote [a whole post about why I was sticking with Neovim](/blog/my-neovim-journey) while everyone was talking about Cursor. I’d been using GitHub Copilot since 2023. As far as I was concerned, autocomplete was about as much help as I wanted.
+In July 2025 I wrote [a post about why Cursor was cool, but I was sticking with Neovim](/blog/my-neovim-journey). I’d been using GitHub Copilot since 2023 and treated autocomplete as about as much assistance as I ever wanted.
 
 I was wrong.
 
-I’m still using Neovim, though.
+I still spend half my screen inside Neovim, though.
 
 ## What changed my mind
 
-When I started learning to code, I’d Google something, read the docs, try it out and go back to Google when it didn’t work. I enjoyed doing that. I spent hours on my editor alone, getting the language servers working and setting up inlay hints so I could see the inferred types right there in the code.
+Back when I learnt to code, hitting a wall meant searching Google, reading official docs, trying fixes by hand, and tracing why things failed. I spent hours configuring multiple language servers and inlay hints in Neovim just so inferred types appeared inline while I typed.
 
-So when people started talking about vibe coding in 2025, I tried it, but I didn’t see much reason to change my setup. It was fine for the repetitive stuff. I rarely liked the UI it gave me. Once a feature involved changes across several files, the code looked like it had been written by several developers who’d never spoken to each other.
+So when everyone hyped “vibe coding” through 2025, I gave it an honest try and stayed skeptical. Models handled repetitive boilerplate well enough, then fell apart on UI taste and any change spanning multiple connected files. The generated code read like three junior developers who’d never spoken to each other.
 
-Early this year I tried [Claude Opus 4.5](https://www.anthropic.com/news/claude-opus-4-5) and [GPT-5.3-Codex](https://openai.com/index/introducing-gpt-5-3-codex/). I could discuss where a feature belonged in the project, let the model make the changes and actually keep most of what it wrote. Even the UI was getting decent.
+Early in 2026, models jumped cleanly past that bar. Trying [Claude Opus 4.5](https://www.anthropic.com/news/claude-opus-4-5) and [GPT-5.3-Codex](https://openai.com/index/introducing-gpt-5-3-codex/) changed my mind within days: real multi-file architectural reasoning, sensible abstractions, and clean UI work right out of the gate. Treating manual keystrokes as a moral principle stopped making sense.
 
-I built the May 2026 version of this portfolio with OpenCode and Opus 4.6. Big black type, thick borders, orange accents. I liked the clean brutalist look. I thought you’d have a hard time telling how I’d built it unless you’d used the model enough to recognise the layouts it kept picking.
+Even the May 2026 edition of this portfolio was built agentically with OpenCode and Opus 4.6, leaning into large display type, crisp brutalist borders, and warm orange accents. The funny tension is that models are good enough now that I catch myself spotting the layout instincts they reach for, and wanting my own site to stay unmistakably mine.
 
-That last part bothers me a little. I want my portfolio to stand out, and I can already recognise the model’s taste in it.
+## What nobody mentions about token costs
+
+Whenever someone on X or LinkedIn claims they launched ten products over a weekend, the first question worth checking is their API bill.
+
+Agentic debugging burns tokens quickly. Hand OpenCode a tricky cross-file bug where the agent reads context, patches files, runs checks, and parses long errors across several rounds, and a single session with Opus can easily run fifteen dollars or more at API rates depending on caching.
+
+I’m writing this in May 2026, in my final year of ECE. Even a twenty-dollar monthly plan stretches a student budget, and hitting usage limits halfway through fixing a bug makes a two-hundred-dollar plan tempting for two seconds. Running flagship models like Opus 4.7 over the API every day is completely out of reach. Free tiers carry you up to a hard wall, and local open models only replace cloud billing if you already own serious workstation hardware. I [started coding on an Android phone](/blog/how-i-start-my-journey); I know how expensive that prerequisite gets.
+
+## Skill alone does not stand out anymore
+
+What genuinely bothers me is how fast the visible gap has compressed. A few years ago you could glance at a developer’s GitHub and portfolio and tell within seconds who had real foundational depth and who didn’t. Now someone with good product sense and strong prompts can ship a surface that reads remarkably close to someone who spent years grinding systems from scratch.
+
+At the same time, raw speed isn’t purely a function of effort and time anymore; budget and hardware compound too. Having unrestricted API access, expensive monthly tiers, and machines capable of local models creates a real advantage unrelated to engineering judgment. Meanwhile, as an ECE final-year student [looking for my first full-time engineering role](/blog/being-a-full-stack-developer-in-2026-as-a-fresher), getting someone to open my code and talk through how it works through a referral matters far more than pushing another repo online.
 
 ## How I work now
 
 <VideoEmbed src="/videos/workflow.mp4" title="Switching projects in Kitty with tmux, OpenCode and Neovim" />
 
-I run Omarchy with Hyprland. I keep Kitty on the first workspace and the Zen browser on the second. One workspace switch takes me from the terminal to the docs and a preview of whatever I’m building.
+Day to day, I run Omarchy with Hyprland across two workspaces: Kitty on workspace one for everything terminal-based, and Zen browser on workspace two for documentation and live previews. One keypress jumps straight between implementation and the browser without cluttering my view.
 
-Every project gets a tmux session. OpenCode takes up the left half of the terminal. I give it the relevant project context, connect the tools I need through MCP and adjust how I describe the task depending on the model. On the top right I’ve got Neovim open to review the changes and edit the bits I want to handle myself. The dev server runs below it.
+Every project opens into its own three-pane tmux session inside Kitty. OpenCode occupies the left half driving agentic edits with focused project context, Neovim sits on the top right so I can inspect diffs and adjust code cleanly by hand, and the dev server runs below it on the bottom right.
 
-My favourite part of this setup is still a little Bash script.
-
-If I’m in the middle of one project and want to check something in another, I press `Ctrl+F` in Kitty. An `fzf` picker opens over the terminal. I pick the directory and I’m back in that project’s tmux session, with my editor and dev server wherever I left them.
-
-I keep the script at `~/tmux-sessionizer`.
+What ties multiple active projects together is a small `fzf` overlay bound to `Ctrl+F`, stored at `~/tmux-sessionizer`. Pressing it opens a fuzzy directory picker over my home, config, and workspace folders, attaches or creates a matching tmux session, and swaps me across projects in under a second.
 
 ```bash
 #!/usr/bin/env bash
@@ -79,9 +87,7 @@ else
 fi
 ```
 
-You can also pass it a directory and skip the picker. It creates a session the first time you open a project. I arrange the panes myself. The script uses the directory name for the session, so watch out if you have two projects with the same name.
-
-This is the relevant bit of my `~/.config/kitty/kitty.conf`. The first line opens the picker as an overlay.
+You can also pass a path directly to skip the picker. Since tmux session names map from directory basenames, the only quirk to avoid is naming two active folders identically. Pairing that with Kitty’s overlay keybind in `~/.config/kitty/kitty.conf` makes project switching feel instant.
 
 ```bash
 map ctrl+f launch --cwd=current --type=overlay ~/tmux-sessionizer
@@ -97,18 +103,4 @@ tab_bar_style         powerline
 tab_powerline_style   slanted
 ```
 
-## How much did you spend on tokens?
-
-Whenever I see somebody on X or LinkedIn saying they built ten products with AI, that’s the first thing I want to ask them.
-
-Take one bug that spans several files. OpenCode reads the files, tries a fix, runs the tests and gets a long error back. A few more rounds of that with Opus and a single session can cost $15 or more at API rates. That’s my estimate for a long debugging session. The bill depends on the model and how much of the input gets cached.
-
-I’m writing this in May 2026, in my final year of ECE. Even a $20 monthly subscription is a stretch for me. Hitting a usage limit halfway through fixing that bug is frustrating enough to make a $200 plan look very attractive for about two seconds. And paying for Opus 4.7 through the API every day is out of the question.
-
-Free tiers help. Running a capable model locally also sounds great, provided you already own a machine that can handle it. I [started coding on an Android phone](/blog/how-i-start-my-journey). I know how much that “provided” matters.
-
-I’m also [looking for my first full-time job](/blog/being-a-full-stack-developer-in-2026-as-a-fresher). I used to think a few good projects on my GitHub would make it obvious how much work I’d put into learning all this. Now I look at my own portfolio and wonder how much anyone could tell from the finished site. Getting someone to spend a few minutes talking to me about the code seems a lot more important. That’s where knowing people and getting a referral can make a difference.
-
-I use AI for most of my implementation work now. I still worry about depending on it too much while you’re learning, which was the part of that Neovim post I meant the most.
-
-I liked knowing what every line of my code did. These days it takes a fair bit of reading to keep it that way.
+OpenCode writes far more first-draft implementation than I type at 80 WPM now, while Neovim remains where I inspect every change and keep my mental model sharp. The tools have changed completely since 2021. Understanding why systems behave the way they do hasn’t changed at all, and that’s still the part nobody can shortcut.

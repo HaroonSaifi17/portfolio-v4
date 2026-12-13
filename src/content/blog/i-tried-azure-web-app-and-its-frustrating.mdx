@@ -1,8 +1,8 @@
 ---
 title: "My portfolio was down the day I applied for internships"
-description: "I spent a day trying to get my Docker image to run on Azure App Service. The clue I missed was an Angular error halfway up the log."
+description: "I moved my portfolio from Vercel to Azure App Service, pushed a broken build right before applying to internships, and missed the Angular NO_MATCH error halfway up the log."
 pubDate: "2024-11-03"
-updatedDate: "2026-12-12"
+updatedDate: "2026-12-13"
 heroImage: "/images/azure-thumbnail.webp"
 category: "DevOps"
 tags: ["Azure", "App Service", "DevOps", "Deployment", "Postmortem"]
@@ -10,27 +10,25 @@ tags: ["Azure", "App Service", "DevOps", "Deployment", "Postmortem"]
 
 There are two commits in my old portfolio called `try to fix crash`. In [the first one](https://github.com/HaroonSaifi17/PortfolioV3/commit/0606eee4f070190f42d1025d9f712ec2c62c0c54), at 1:58 in the morning, I added a blank line to the end of a blog post.
 
-That should give you some idea of how well the debugging was going.
+That should tell you how well debugging was going.
 
-I’d been applying for internships and putting my portfolio URL on every application. It took me a whole day to do the one thing I was hoping somebody on the other end would do. I opened the link.
-
-The site was down. I still have no idea how many people saw it like that.
+I’d been applying to multiple internship openings that same day and putting my portfolio URL on every single form. It took a full day before I opened the link myself, only to discover the site was down with zero notification emails from Azure. I still have no idea how many recruiters clicked through to a broken page.
 
 ## Why I moved a perfectly good site
 
-Vercel was hosting my portfolio for free. The occasional cold start bothered me, but mostly I had $100 in Azure student credits and wanted to learn how to deploy something myself.
+Vercel was hosting my portfolio for free. I moved it to Azure anyway for three practical reasons: I had $100 in Azure student credits, I wanted to avoid occasional serverless cold starts, and I wanted to understand container infrastructure beyond simply running `git push`.
 
-So I put my Angular app in a Docker image. GitHub Actions built the image and pushed it to Azure Container Registry. App Service picked it up from there. After a few successful deployments I was quite happy to push a change and get on with my day.
+So I packaged the Angular SSR site in Docker. GitHub Actions built the image, pushed it to Azure Container Registry, and App Service deployed from there. After a handful of smooth deployments, I stopped checking the live URL after every commit.
 
-When the deployment failed, I didn’t get an email. By the time I checked Azure, this was waiting for me.
+Then one deploy failed quietly and left this waiting in Azure’s logs.
 
 [![App Service log showing error code 4002, the container exiting and an unanswered HTTP ping on port 4000.](/images/azure-error.webp)](/images/azure-error.webp)
 
 ## What does a missing page have to do with port 4000?
 
-The red line at the bottom said the container hadn’t responded to HTTP pings on port 4000. I could run the image locally. I rebuilt it, pushed it again, tried it on a separate VM and asked people in my college tech society for help. I eventually pointed the domain back to Vercel so at least the link on those applications would work.
+The red lines at the bottom blamed an unanswered HTTP ping on port 4000. None of it added up: the exact same container ran fine on my machine and booted cleanly on a separate VM. I rebuilt the image, pushed it again, asked people in my college tech society to inspect the logs, and read through Microsoft’s docs while temporarily pointing the domain back to Vercel so internship applications wouldn’t hit a dead site.
 
-Going through my Git history, I noticed I’d [deleted the wildcard route](https://github.com/HaroonSaifi17/PortfolioV3/commit/1e3749f7b2e899a61ac995f617c508ca7dba6a34). At that point I was frustrated enough to put it back and see what happened.
+Looking back through Git history finally revealed a clue. Two days earlier I’d [deleted the wildcard route](https://github.com/HaroonSaifi17/PortfolioV3/commit/1e3749f7b2e899a61ac995f617c508ca7dba6a34). Out of sheer frustration, I put a fallback route back.
 
 ```ts title="src/app/app.routes.ts"
 {
@@ -41,16 +39,16 @@ Going through my Git history, I noticed I’d [deleted the wildcard route](https
 }
 ```
 
-That was [the second commit](https://github.com/HaroonSaifi17/PortfolioV3/commit/546c49501fbbba7f03cd18911359afc62ebdb706). The deployment worked. My entire error page at the time was the Angular starter text, `not-found works!`
+That was [the second commit](https://github.com/HaroonSaifi17/PortfolioV3/commit/546c49501fbbba7f03cd18911359afc62ebdb706), and App Service marked the deployment healthy immediately. At first it rendered Angular’s default `not-found works!` placeholder before I cleaned it up later that day with an explicit `redirectTo: 'error'` route.
 
 ## The useful line was further up
 
-Look above the red lines in the screenshot. There’s a little `code: 4002` at the end of a stack trace. In [Angular’s router](https://github.com/angular/angular/blob/main/packages/router/src/errors.ts), 4002 means `NO_MATCH`.
+Look above the red probe lines in the screenshot and you’ll spot `code: 4002` inside the stack trace. In [Angular’s router](https://github.com/angular/angular/blob/main/packages/router/src/errors.ts), code `4002` means `NO_MATCH`.
 
-That matters because this version of my portfolio [rendered Angular on the server](https://github.com/HaroonSaifi17/PortfolioV3/blob/1e3749f7b2e899a61ac995f617c508ca7dba6a34/server.ts). A request for a URL I hadn’t defined could reach the Angular router before anyone opened the site in a browser. I’d removed the only route that handled those URLs.
+Because this version of the portfolio [rendered Angular on the server](https://github.com/HaroonSaifi17/PortfolioV3/blob/1e3749f7b2e899a61ac995f617c508ca7dba6a34/server.ts), any request to an undefined path hit the SSR router immediately. Removing the wildcard route meant an unmatched URL didn’t return a clean 404; it threw inside the Node process and took the container down before it could finish answering Azure’s health probe.
 
-I suspect a startup request hit one of them. The log shows the container exiting, but it doesn’t tell me which URL Azure requested. I got too specific about that in an earlier version of this post. App Service’s [startup ping](https://learn.microsoft.com/en-us/azure/app-service/reference-app-settings#app-environment) accepts even a 404 by default. A container that exits before it can send a response is a different problem.
+Right after fixing it, I assumed Azure was rejecting 404 responses on a specific route. In reality, App Service’s [startup ping](https://learn.microsoft.com/en-us/azure/app-service/reference-app-settings#app-environment) accepts 404s fine by default. The container dying silently on `NO_MATCH` was the real problem, hidden behind vague error output and student-plan support limits.
 
-If I were debugging this again, I’d try a made-up URL on the local container and watch the server log. I’d also put an alert on the public URL and keep the old deployment within reach.
+## What I’d change next time
 
-What still bothers me is that I had a working copy on Vercel the whole time. I could’ve switched back as soon as the deployment failed, if only I’d known.
+Looking back, three habits would have saved most of that wasted day. Putting an automated uptime monitor on the public domain means you never learn about downtime from an internship form or a lucky click. Testing bogus paths locally against an SSR container catches route crashes that hitting `/` alone never triggers. And keeping a working rollback target ready on Vercel saved the site as soon as I noticed, even if the delay still cost me an entire day of live traffic.

@@ -40,7 +40,7 @@ const {
   repoUrl,
 } = Astro.props;
 
-const sections = headings.filter(h => h.depth === 2);
+const sections = headings.filter((h) => h.depth === 2);
 const blog = collection === 'blog';
 const prefix = blog ? 'blog' : 'case-study';
 const disk =
@@ -115,3 +115,30 @@ const disk =
 </main>
 <BackToTop client:only="svelte" />
 <Footer />
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    for (const figure of document.querySelectorAll<HTMLElement>('[data-rehype-pretty-code-figure]')) {
+      if (figure.querySelector('.copy-code')) continue;
+      const code = figure.querySelector('code');
+      if (!code) continue;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'copy-code';
+      button.textContent = 'Copy';
+      button.setAttribute('aria-label', 'Copy code');
+      let timer: ReturnType<typeof setTimeout>;
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(code.innerText);
+          button.textContent = 'Copied';
+        } catch {
+          button.textContent = 'Select to copy';
+        }
+        clearTimeout(timer);
+        timer = setTimeout(() => { button.textContent = 'Copy'; }, 2000);
+      });
+      figure.append(button);
+    }
+  });
+</script>

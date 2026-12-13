@@ -1,88 +1,74 @@
 ---
-title: "Does my coding agent need Gmail to fix my CSS?"
-description: "A one-line fix on this blog got me thinking about the tools, instructions and old conversations we keep sending our coding agents."
+title: "Stop suffocating your AI agents: the context overload trap"
+description: "Connecting more MCP servers, stuffing AGENTS.md, and dumping whole repos feels thorough, yet makes coding agents miss constraints, invent tool calls, and ship sloppy diffs."
 pubDate: "2026-05-10"
-updatedDate: "2026-12-12"
+updatedDate: "2026-12-13"
 category: "AI"
-tags: ["agents", "llm", "mcp", "context-engineering", "claude-code"]
+tags: ["Agents", "LLM", "MCP", "Context Engineering", "Claude Code"]
 ---
 
 import AgentContextStack from "../../components/mdx/AgentContextStack.svelte";
 import McpOverload from "../../components/mdx/McpOverload.svelte";
 
-I asked a few friends why they thought vibe coding had improved so much lately. Most of them said “MCP tools.”
+Most people configuring coding agents assume bigger setup means smarter output: every MCP server connected, a sprawling `AGENTS.md`, stacked skill files, maybe a full repository paste on top just in case.
 
-That surprised me. I use MCP too. I even mentioned it in [the walkthrough of my setup](/blog/i-wrote-code-by-hand-then-ai-got-too-good-to-ignore) last week. But think about the last time you asked an agent to fix something in a local project. Which of those tools did it actually use?
+That exact instinct is why agents loop, drop negative constraints, and ship subtle regressions.
 
-On 2 May I fixed a small issue with the cards on this blog. The last line of each description could have huge gaps between the words. The fix was to remove one CSS class, `text-justify-fill`, from a paragraph.
+When I asked a few developer friends why agentic coding jumped forward recently, nearly all of them answered “MCP tools.” Then I thought about a tiny commit I’d made on this blog on May 2, deleting a single `text-justify-fill` CSS class that left wide gaps across card descriptions. If an agent fixed that bug, why did its prompt need my Gmail schema tag along in the context window?
 
-If I gave that job to an agent, I’d want it to find the paragraph, check what the class did and open the page in a browser. I’d be quite interested to know why it needed to hear about my Gmail account along the way.
+Models sharpened and agent harnesses improved. MCP is just one layer of the stack, and piling layers on carelessly works straight against reasoning.
 
-## What the model sees
+## What the model sees before you type
 
-When I type into OpenCode, the model is only one part of what I’m using. The application around it, sometimes called the *harness*, decides what to send to the model. It can run a command, send the output back and let the model decide what to do next. Improvements to that loop make a difference too.
-
-My message might be one line. By the time the model gets it, there can be quite a bit of other text alongside it.
+One sentence from you rarely arrives alone. Inside OpenCode, Claude Code, Cursor, or Codex, six layers already sit in front of your prompt: the underlying model, the harness orchestrating turns and tools, the harness’s built-in system instructions for reading files and running bash, connected MCP tool schemas, your project’s `AGENTS.md`, and any active skill files.
 
 <AgentContextStack />
 
-A project file like `AGENTS.md` might tell it to use Bun. A skill might have instructions for working on Astro components. A tool definition tells it what a tool does and which arguments it takes. MCP, the Model Context Protocol, is one way for an application to get tools from an external server.
+All seven slices pull from the exact same attention pool before you ask your first question.
 
-Here’s the distinction I wish I’d made clearer when I described my setup. **A tool can be available to the agent without its full definition sitting in the prompt.**
+## Why more tools make agents worse
 
-Some setups load every tool definition up front. Others let the model look up tools as it needs them. Anthropic [shows how that works with tool search](https://www.anthropic.com/research/advanced-tool-use). So the number of servers you’ve connected tells me very little on its own.
+Anthropic describes context as an [attention budget](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents). Even while an input technically fits comfortably inside the window, accuracy and rule-following decline well before the ceiling. People call this *context rot*.
+
+The worst part is silent degradation. The agent rarely crashes or tells you it felt overwhelmed. Instead, you ask it to adjust card alignment on the blog index while leaving the homepage untouched, and it quietly changes both templates. You check `/blog`, assume it worked, and merge a bug into `/` that sits unnoticed for days.
+
+Wiring ten active MCP servers hurts in two ways. Whenever a harness injects full schemas upfront, irrelevant tool definitions flood every turn. On top of bloat, similarly named actions across Slack, Notion, Linear, or GitHub make models pick the wrong endpoint or invent non-existent tool calls.
 
 <McpOverload />
 
-If the bug report is in a GitHub issue, by all means give the agent a way to read that issue. If I’ve already described the bug and the repository is on disk, a couple of shell commands will get it pretty far. I’m using `74f752f` here to search the version of this blog from just before the fix.
+Harnesses that support [deferred tool search](https://www.anthropic.com/research/advanced-tool-use) avoid dumping every schema up front, letting agents pull definitions only when relevant. If yours loads everything eagerly, connect only the servers a task actually uses and disconnect them afterwards. And for local repository work, models are already deeply trained on native shell search at zero extra schema cost:
 
 ```bash
 git grep -nF -B 1 'post.data.description' 74f752f -- src/pages
 git grep -nF -A 6 'text-justify-fill' 74f752f -- src/styles/global.css
 ```
 
-The first command finds two places that display the description, the homepage and the blog index. Only the blog index used `text-justify-fill`. The second command turns up `text-align-last: justify`. That explains why those last few words stretched across the card.
+Two crisp commands locate both templates reading descriptions around commit `74f752f` and immediately uncover `text-align-last: justify` inside `global.css`, without a single extra tool schema loaded.
 
-If my setup loads everything up front, I’ll connect just the servers I need for the job and disconnect them afterwards. If it supports tool search, I’m happy to let it look up the definitions as it goes.
+## Keep AGENTS.md ruthlessly short
 
-## But it all fits in the context window
+Early in 2026, researchers at [ETH Zurich and LogicStar](https://arxiv.org/html/2602.11988v1#S4.SS2) benchmarked coding agents with and without repo context files. Automatically generated context files actually nudged success rates down slightly while raising inference costs by roughly a fifth. Short human-written files helped modestly, at slightly higher cost, mainly because agents followed instructions literally and ran more checks.
 
-It probably does. I’m more worried about whether the model will use the right bit of it.
-
-Anthropic calls this an [attention budget](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents). On some tasks, a model gets worse at retrieving information as the input grows, even while the whole thing still fits. You’ll see people call this *context rot*. How much it matters depends on the model, the task and what you’ve put in there.
-
-The annoying failures are the ones that look fine. Say I ask for the descriptions on the blog page to be left-aligned and specifically ask to leave the homepage alone. The agent changes both paragraphs. I open the blog, see that it looks fine and merge the change. How long before I notice what happened on the homepage?
-
-That’s why I’m reluctant to start every task by feeding the agent a bundle of the entire repo from a tool like Repomix. If I’m asking about the architecture of a small project, I can see the appeal. For a CSS issue I’d give it the page, tell it what looks wrong and let it search.
-
-## I have an AGENTS.md in this repo
-
-It tells the agent where I keep my posts and case studies, that I use Bun and that I prefer Astro for page structure and Svelte for interactivity. You can work out most of that by looking around the repo. The last bit is a choice I’d actually want the agent to know about.
-
-I was curious about [a study by researchers from ETH Zurich and LogicStar](https://arxiv.org/html/2602.11988v1#S4.SS2). They tested four coding agents with and without repository instructions. On average, generated files made task success slightly worse and raised inference costs by about a fifth. On the benchmark that included developer-written files, those helped a little and also cost more.
-
-The interesting part to me was that the agents generally **followed the instructions**. They explored more files and did more testing. Depending on the change, I might be very happy to pay for that. But if I write “always run the full test suite”, I’ve just asked for the full test suite every time I fix a typo.
-
-I’d write down the things the agent keeps getting wrong. For instance, in a project using Drizzle, a few lines like these would save me having the same discussion again.
+That literalness explains why bloated context files backfire. Write “always run the full test suite” in `AGENTS.md`, and the agent executes the full suite even after changing one line of CSS. What belongs there are non-obvious guardrails the agent keeps getting wrong, not onboarding documentation for a new engineer. In this portfolio, specifying Astro for structure, Svelte for interactivity, and Bun scripts beats a three-hundred-line tour:
 
 ```markdown
-Use the Drizzle query builder for database queries.
-Generate migrations with `pnpm db:generate`.
-Leave the generated files in /drizzle alone.
+## Stack
+Astro 5, Svelte 5, TypeScript strict, Bun
+
+## Rules
+- Use Bun for scripts (`bun run check:ci`, `bun run build`)
+- Prefer Astro for page layout and Svelte for interactive components
+- Never commit generated build artifacts
 ```
 
-When the project changes, someone has to go back and delete the advice that no longer applies. I’d like that job to take me about a minute.
+Keeping it to a dozen lines means updating it when the project evolves takes less than a minute.
 
-## When I start a fresh session
+## Don’t dump the whole repo or trust lossy compaction
 
-If we’re still debugging the same problem, I want the agent to remember what we tried. I’d hate to start again and watch it suggest the first fix for the third time.
+Bundling an entire codebase with Repomix or Repograph feels thorough on weekend experiments, then degrades debugging on anything real. Having the right function sitting somewhere inside sixty thousand tokens isn’t enough when the surrounding noise actively clouds reasoning. Point the agent toward the broken page and let filesystem search pull the two thousand tokens that actually matter.
 
-Once I move on to a different task, I’d rather start fresh. Compaction can keep a long session going, but a summary can easily lose a small qualification like “only on the blog page”.
+Watch session boundaries the same way. Auto-compaction keeps long threads alive, yet summaries routinely drop quiet qualifications like leaving the homepage alone. Breaking massive jobs blindly into sequential automated phases causes similar drift because each isolated slice loses shared context and the seams start showing. Stay in context while debugging the same stubborn issue, and start a fresh session with a clear three-line human handoff whenever moving on to a new piece of work:
 
-Splitting a big task into phases, as tools like GSD do, brings up the same question. What does the next session need to know? I like to write that part myself, especially if I’ve changed my mind halfway through.
+> The “Read post” links now align across cards; keep that change. Descriptions still stretch awkwardly on narrow screens on the blog index only, and leave the homepage alone.
 
-For the card example, I’d leave something like this for the next session.
-
-> The “Read Post” links now line up at the bottom of the cards. Keep that change. The descriptions still have odd spacing on the last line. Check the blog index on a narrow screen. Leave the homepage alone.
-
-That’s quite a bit longer than “fix my CSS”. I’m happy to spend tokens telling the agent which part I’d already fixed and wanted to keep.
+Agents consistently reason sharpest when there’s less clutter fighting for attention. Keep the harness clean, enable only the tools the job asks for, keep `AGENTS.md` short enough to prune weekly, let the model search instead of pre-stuffing the codebase, and write clean handoffs when opening fresh sessions.

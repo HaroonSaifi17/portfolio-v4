@@ -15,11 +15,15 @@ let toggle: HTMLButtonElement;
 let theme: HTMLButtonElement;
 let picker: HTMLDetailsElement;
 function dismiss(event: Event) {
-  if (event.target instanceof Node && !picker.contains(event.target)) picker.open = false;
+  if (event.target instanceof Node && !picker.contains(event.target))
+    picker.open = false;
 }
 let path = $state('');
 onMount(() => {
-  theme.setAttribute('aria-pressed', String(document.documentElement.classList.contains('dark')));
+  theme.setAttribute(
+    'aria-pressed',
+    String(document.documentElement.classList.contains('dark')),
+  );
   path = window.location.pathname;
 });
 
@@ -126,7 +130,7 @@ function shortcuts(event: KeyboardEvent) {
   @media(max-width: 900px) {
     nav { font-size: .92rem }
     .mark { width: 57px }
-    .hamburger { display: grid; margin-right: -10px }
+    .hamburger { display: grid; width: 34px; justify-items: end }
     .actions a { margin-left: 4px }
     .actions a { padding: .61rem .92rem; gap: .45rem }
     .theme svg { width: 19px }
@@ -153,10 +157,11 @@ function shortcuts(event: KeyboardEvent) {
     :global(html:not(.js)) nav { margin-bottom: 3rem }
   }
   @media(max-width: 360px) {
-    .actions a { padding: .6rem .8rem }
+    .actions a { padding: .58rem .75rem }
     .actions a :global(svg) { display: none }
-    .mark { width: 48px }
-    .actions button, summary { width: 37px }
+    .mark { width: 46px }
+    .actions button, summary { width: 34px }
+    .hamburger { width: 30px }
     :global(html:not(.js)) .links { gap: .3rem; font-size: .78rem }
   }
   :global(html:not(.js)) button { display: none }

@@ -19,8 +19,7 @@ const setups = [
   {
     title: 'Focused setup',
     tools: ['GitHub', 'Bash'],
-    detail:
-      'This setup gives the agent GitHub access and a local shell.',
+    detail: 'This setup gives the agent GitHub access and a local shell.',
   },
 ];
 </script>

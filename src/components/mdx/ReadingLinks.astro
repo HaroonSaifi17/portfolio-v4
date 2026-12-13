@@ -26,9 +26,13 @@ const related = entries
       entry.data.tags?.filter((tag) => tags.has(tag.toLowerCase())).length ?? 0;
     const sameCategory =
       entry.data.category && entry.data.category === current.data.category;
-    const crossLinked = current.body?.includes(`/blog/${entry.id}`) ||
+    const crossLinked =
+      current.body?.includes(`/blog/${entry.id}`) ||
       entry.body?.includes(`/blog/${current.id}`);
-    return { entry, score: common * 2 + (sameCategory ? 1 : 0) + (crossLinked ? 4 : 0) };
+    return {
+      entry,
+      score: common * 2 + (sameCategory ? 1 : 0) + (crossLinked ? 4 : 0),
+    };
   })
   .sort((a, b) => b.score - a.score)
   .slice(0, 3);

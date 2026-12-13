@@ -1,52 +1,50 @@
 ---
 title: "I built my first portfolio on an Android phone"
-description: "I was quite proud of the navbar. Then I lost the whole site, learnt Git and started again."
+description: "I started in 2022 on Termux and Neovim with a phishing demo wired to Telegram, lost my first portfolio before learning Git, and kept rebuilding until production."
 pubDate: "2025-01-15"
-updatedDate: "2026-12-12"
+updatedDate: "2026-12-13"
 category: "Career"
 tags: ["Career Journey", "Self Taught Developer", "Termux", "Neovim"]
 ---
 
-One of the first things I remember being really happy about as a developer was getting a navbar to work. Then I made a carousel. All of this was in HTML and CSS, on my phone, for a portfolio I was building for myself.
+One of the first things I remember being genuinely happy about as a developer was getting a navbar to work. Next came a sliding image carousel, written in vanilla CSS and JavaScript on an Android phone.
 
-I’d love to show you that website. It got deleted from my phone.
+I’d love to show you that very first portfolio. It got wiped from my phone.
 
 That’s how I learnt Git.
 
 ## How I ended up coding on a phone
 
-By the time I finished class 12, I’d studied C++ for two years and was still pretty bad at programming. What interested me back then was hacking. I wanted to see if I could make a copy of the Instagram login page for a phishing demo.
+In 2022, right after finishing 12th grade, I’d studied C++ for two years and was still pretty bad at programming. Building apps hadn’t clicked for me yet. What actually caught my attention was hacking.
 
-I didn’t have a laptop and I knew practically nothing about HTML or CSS. I found Termux, which let me run a terminal on Android. [Neovim](/blog/my-neovim-journey) was the only editor that worked well for me in it, so that was the one I learnt.
+While exploring that world, I learnt phishing was one of the simplest attack vectors, so I decided to try building a demo Instagram login page. I didn’t own a laptop and knew almost nothing about HTML or CSS.
 
-I was ridiculously pleased when I got that page working. For the first time I wanted to sit down and make another website. That’s where the portfolio came in.
+I installed Termux for a real Linux terminal on Android, and [Neovim](/blog/my-neovim-journey) turned out to be the only editor inside it that worked cleanly on a phone screen. That first phishing demo copied Instagram’s login page and forwarded form submissions straight to a Telegram bot. It was hacky, ugly, and held together by guesswork, yet seeing something I’d built actually carry out an instruction changed everything. For the first time, I wanted to sit down and make another site just to see what else I could build.
 
 ## I kept making the same website
 
-I liked the colours on the next version. I even got a parallax effect working. But the more portfolios I looked at, the more dated mine felt. I wanted the layout to work properly on different screen sizes, and I wanted a blog.
+My next project was a pure HTML and CSS portfolio, right before my phone wiped it and taught me why version control isn’t optional. On the version after that, [PortfolioV0](https://github.com/HaroonSaifi17/PortfolioV0), I added a parallax layout and a touch-friendly JavaScript slider. Even then, comparing it against stronger portfolios made mine feel dated. I wanted proper responsive layouts, cleaner structure, and a blog.
 
-Somehow I decided the way to go about this was to learn Angular. I picked it as my first framework because it looked difficult. My logic was that if I picked the harder one, I’d learn faster.
+So I chose Angular as my first framework, mostly because it looked intimidating. My reasoning back then was straightforward: picking the harder option forces you to learn faster. If everything feels comfortable early on, you’re probably just repeating what you already know.
 
-I found a design I really liked online and tried to reproduce it in Angular 14. Guess [what I built first](https://github.com/HaroonSaifi17/PortfolioV1/commit/2067226718896fe4d175ab2b255251225d3c5de0). The navbar, again.
+I found a developer portfolio design I liked and rebuilt it in Angular 14. Guess [what I built first](https://github.com/HaroonSaifi17/PortfolioV1/commit/2067226718896fe4d175ab2b255251225d3c5de0). The navbar, again.
 
-A little over a month later I made a commit called [“Complete Portfolio page and start work on blog”](https://github.com/HaroonSaifi17/PortfolioV1/commit/3e8ba27f2bc7ee66b59e4848e7fc3ff6c3035dcd). By December I was [connecting the blog to an API](https://github.com/HaroonSaifi17/PortfolioV1/commit/bb6e8dc850cf17e3f6adaa9aaee0e62a79fe8e7e), adding search and figuring out pagination. That one website kept giving me things to learn.
+A month later I pushed a commit titled [“Complete Portfolio page and start work on blog”](https://github.com/HaroonSaifi17/PortfolioV1/commit/3e8ba27f2bc7ee66b59e4848e7fc3ff6c3035dcd). By December I’d written an Express and MongoDB service called `BlogApi` and was [hooking the blog up to an API](https://github.com/HaroonSaifi17/PortfolioV1/commit/bb6e8dc850cf17e3f6adaa9aaee0e62a79fe8e7e) with search, category filters, and pagination. Every time I tried to finish that site, it handed me another engineering problem to figure out.
 
 ## A friend had a startup idea
 
-He wanted to build a website where students could practise for their entrance exams. I started working on [PrepZone](/case-studies/prepzone-platform).
+Around that same period, a friend pitched an EdTech startup where students preparing for entrance exams could practise timed mock tests and review mistakes. That grew into [PrepZone](/case-studies/prepzone-platform).
 
-I was in over my head on that one. There was a student app to build, a separate one for the people adding the questions, and a backend for both. I wrote the backend in Node and Express. Then I rewrote it several times because by the time I’d got one part working, I could see a much cleaner way to write the part I’d done before it. It felt good to be able to spot that myself.
+I was completely in over my head. There was a student test runner to build, a separate admin dashboard for questions and PDFs, and a Node and Express API connecting both. I rewrote the backend several times because by the time one endpoint worked, I could already see why earlier routes would break later. Spotting my own messes was the first real sign I was improving.
 
-In my first year of engineering I applied to all the tech societies at college. I got into every one I applied to. The two things they were impressed with were PrepZone and the portfolio I kept redoing.
-
-I started going to hackathons and building more projects. Crossing a thousand commits on GitHub felt like a big deal to me then.
+In my first year of engineering, I applied to every tech society at college and got into every single one. What stood out to them wasn’t grades or theory; it was PrepZone and the portfolio I kept rebuilding. From there I started entering hackathons, shipping more side projects, and crossed a thousand GitHub commits before my first year ended.
 
 ## I finally got a laptop
 
-That was in my first year of college too. I moved from Termux to Arch Linux on WSL, kept Neovim and started using tmux. I spent a lot of time on my dotfiles. Give me a whole laptop and apparently the first thing I want is my terminal back.
+Getting a laptop in first year didn’t change my habits as much as I thought it would. I moved from Termux to Arch Linux inside WSL, kept Neovim, added tmux, and started maintaining dotfiles. Give me a full machine and the first thing I rebuild is my terminal.
 
-As the projects got bigger, I found it harder to keep track of what I was passing around in JavaScript, so I moved to TypeScript. Then came React, state management and trying to understand which parts of a page should render on the server and which in the browser. It took me a few months to get my head around all that.
+As projects grew larger, keeping track of untyped objects in plain JavaScript turned into guesswork, so I moved to TypeScript. Next came React, state management, and wrapping my head around server versus client rendering while the frontend ecosystem kept shifting underneath us.
 
-*An update from my first internship.* In February 2025 I joined [MeowFi](/case-studies/meowfi-dapp), an early-stage startup. I knew React. I had to learn Web3 from scratch. One of my jobs was to build a dashboard that showed people what they had in their wallets.
+In February 2025 I joined [MeowFi](/case-studies/meowfi-dapp) as an intern, my first startup role. I knew React and TypeScript, then had to pick up Web3 from scratch across smart contracts, wallet transactions, and backend tRPC pipelines. A few years earlier I’d been excited just to get a navbar working on a phone screen. Now real users were opening pages I’d shipped to check wallet balances and sign deposits.
 
-A few years earlier I’d been excited to get a navbar working on my phone. Now somebody was going to open a page I’d made to check their balance.
+The biggest gap between side projects and production work isn’t syntax. It’s accountability. Once real users rely on what you shipped, every shortcut stops being hypothetical.

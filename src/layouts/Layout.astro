@@ -342,6 +342,12 @@ const ogLocale = 'en_US';
           mode = localStorage.getItem('theme');
           palette = localStorage.getItem('palette');
         } catch {}
+        const icons = {
+          default: ['#ff570f', '#fff5d6'],
+          cobalt: ['#678bff', '#edf2ff'],
+          forest: ['#36bd86', '#edf7ec'],
+          amber: ['#ffb313', '#fff5dc'],
+        };
         function sync() {
           const root = document.documentElement;
           root.classList.add('js');
@@ -353,6 +359,12 @@ const ogLocale = 'en_US';
           });
           const background = getComputedStyle(root).getPropertyValue('--background').trim();
           if (background) document.querySelector('meta[name="theme-color"]').content = background;
+          const [accent, smile] = icons[root.dataset.theme] || icons.default;
+          const icon = document.querySelector('link[rel="icon"][type="image/svg+xml"]');
+          if (icon) {
+            const svg = `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="15" fill="${accent}"/><rect x="6" y="10" width="52" height="44" rx="12" fill="#181714"/><path stroke="${smile}" stroke-width="6" stroke-linecap="round" d="M22 24v8m20-8v8M24 40q8 8 16 0" fill="none"/></svg>`;
+            icon.href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+          }
         }
         sync();
         document.addEventListener('astro:after-swap', sync);

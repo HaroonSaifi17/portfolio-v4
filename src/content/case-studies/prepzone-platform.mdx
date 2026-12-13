@@ -1,10 +1,10 @@
 ---
 title: "PrepZone Platform"
-description: "I built a mock test platform for JEE and NEET students. Nearly six months after I marked it complete, I was back in both repos fixing the same bug."
+description: "How I built a solo full-stack JEE and NEET mock-test platform in Angular and Express, covering exam-aware question sampling, +4/-1 scoring, OAuth and admin tooling, and a cross-repo bug."
 pubDate: "2025-02-12"
-updatedDate: "2026-12-12"
-role: "Solo developer"
-timeline: "Jun 2023 to Dec 2024"
+updatedDate: "2026-12-13"
+role: "Full-Stack Developer (Solo)"
+timeline: "Jun 2023 — Dec 2024"
 category: "EdTech"
 stack:
   - Angular
@@ -20,20 +20,17 @@ stack:
   - Tailwind CSS
   - MathJax
 liveUrl: "https://prepzone.haroonsaifi.dev"
-tags: ["Angular", "EdTech", "Case Study", "Full Stack", "System Design"]
+repoUrl: "https://github.com/HaroonSaifi17/PrepZone"
+tags: ["Angular", "EdTech", "Case Study", "Software Engineering", "System Design"]
 ---
 
-On 2 December 2023, I pushed a commit called `completed whole project` to [the Angular app](https://github.com/HaroonSaifi17/PrepZone/commit/cb53c9cdabd19aa19a8d2f6db97ad59f4a680623). I used the exact same message for [the API](https://github.com/HaroonSaifi17/PrepZoneApi/commit/3a5b871b308ea46924466e777fb52e6d23186115).
+On 2 December 2023, I pushed a commit called `completed whole project` to [the Angular app](https://github.com/HaroonSaifi17/PrepZone/commit/cb53c9cdabd19aa19a8d2f6db97ad59f4a680623) and used the exact same commit message on [the Express API](https://github.com/HaroonSaifi17/PrepZoneApi/commit/3a5b871b308ea46924466e777fb52e6d23186115).
 
-In May 2024, I pushed another matching pair. This time the message was `Fix test generation bug`.
+Nearly six months later, I was back in both repositories pushing another matching pair: `Fix test generation bug`.
 
-## My first big Angular project
+PrepZone was my first real full-stack product where I owned every layer solo, from student UX and admin authoring to MongoDB models, OAuth, file uploads, scoring logic, and deployment.
 
-A friend pitched me an idea for a startup while I was learning Angular. Students preparing for JEE and NEET could take a timed mock test, get their marks as soon as they submitted it and go back through every question they got wrong.
-
-I was [rebuilding my portfolio in Angular](/blog/how-i-start-my-journey) at the time. Now I had two sets of people to build for. Somebody had to put those questions into the system before a student could answer them.
-
-I built both sides of [PrepZone](https://prepzone.haroonsaifi.dev) myself. I learned Express along the way and rewrote the backend several times.
+## Product walkthrough
 
 <video controls playsinline preload="metadata" aria-label="PrepZone product walkthrough">
   <source src="/images/prepzone-h264.mp4" type="video/mp4" />
@@ -41,32 +38,34 @@ I built both sides of [PrepZone](https://prepzone.haroonsaifi.dev) myself. I lea
   Your browser does not support this video format.
 </video>
 
-## Putting a paper together
+## What I built
 
-The question bank grew to over 700 questions. I gave admins a way to upload diagrams and preview equations with MathJax as they typed. Students saw the same formatting when they took a test and when they reviewed their answers. I also built a searchable library for the PDF notes the admins uploaded.
+A friend pitched an online test-prep startup while I was [rebuilding my portfolio in Angular](/blog/how-i-start-my-journey). From the outside it sounded like a straightforward quiz app, yet building it quickly revealed two separate applications sharing one backend. Students needed onboarding, timed mock tests, equation formatting, downloadable PDF study notes, and detailed analytics; admins needed question and diagram uploads, live equation previews, automatic paper generation, PDF publishing, and attempt monitoring.
 
-An admin could write a paper by hand or generate one from the bank. Say I wanted a JEE paper with 60 multiple-choice questions and 30 numerical questions. I needed 20 of the first kind and 10 of the second **in each subject**.
+The engineering centered on handling two different exam formats reliably. JEE papers span math, physics, and chemistry with both multiple-choice and numerical inputs, whereas NEET replaces math with biology and sticks purely to MCQs. Everything from database schemas to test scoring and role permissions had to stay clean across both modes.
 
-I kept separate MongoDB collections for each subject and question type. For each section, I used `$match` to filter by difficulty and `$sample` to pick the right number of questions. I saved the question IDs and the answer key in the same order.
+## Dual-surface architecture and access control
 
-## What the All button sent
+On the Angular side, I split the student and admin experiences into lazy-loaded feature modules guarded by reactive route guards for logged-in students, newly onboarded profiles, and admins. On the Express API, routes stayed separated across `/login`, `/student`, `/admin`, and `/notes`.
 
-The admin form had a button labelled **All**. For JEE, clicking it set the subject list to `["math", "physics", "chemistry"]`. For NEET, biology took the place of maths.
+Students sign in via Passport Google OAuth, receive a ten-hour JWT, and return into Angular through `/login-callback`. Admin operations rely on a separate local authentication flow signed against `JWT_ADMIN_SECRET`, keeping question creation, paper generation, and Multer file uploads for PDFs and question diagrams isolated from student credentials. Contact submissions route notifications straight to Telegram, and after handling free-tier cold starts early on, I converted the backend cleanly to TypeScript in commit `a4ce5ce` for Vercel deployment.
 
-I was building the query string by adding that array to a string. JavaScript turned it into `math,physics,chemistry`. Meanwhile, the API was checking whether the value was literally `"all"`.
+## Exam-aware paper generation and the “All” bug
 
-So the API skipped the branch that built a full paper. I’d written both ends.
+As the question bank grew past 700 questions, backend lookup maps routed queries cleanly between MCQ collections in `msubjectToModelMap` and numerical collections in `nsubjectToModelMap`. To generate a mixed JEE test such as 60 MCQs and 30 numerical questions divided evenly across subjects, the `GeneratePaper` endpoint runs MongoDB `$match` and `$sample` queries filtered by difficulty and persists ordered `questionIds` and `answers` onto each `Test` document.
 
-On 25 May 2024, I changed [the Angular form](https://github.com/HaroonSaifi17/PrepZone/commit/927c871368108d9253c1a783121c9c30f652a243) to send the list with `JSON.stringify`. Less than two minutes later, I committed [the corresponding change in Express](https://github.com/HaroonSaifi17/PrepZoneApi/commit/f16e2d825ab2882f860f7771ce86b0d986731800) to parse it.
+That architecture exposed a subtle cross-repository bug on the admin **All** button. Selecting **All** in Angular stored an array of subjects, `["math", "physics", "chemistry"]` for JEE or biology in place of math for NEET, and then concatenated that array straight into a query URL, serializing it as `"math,physics,chemistry"`. Meanwhile the Express endpoint checked `if (subject === "all")`. Because neither string equaled `"all"`, full multi-subject paper generation skipped its main branch altogether.
 
-That still left the check for `"all"`. I changed it in [a third commit](https://github.com/HaroonSaifi17/PrepZoneApi/commit/e67ad1c98bc76254512cab292a10262293475a78), which I called `minor typo fix`. The API eventually used the length of the list to tell a single-subject test from a full paper.
+On 25 May 2024, I updated [the Angular form](https://github.com/HaroonSaifi17/PrepZone/commit/927c871368108d9253c1a783121c9c30f652a243) to pass `JSON.stringify`, parsed it two minutes later in [Express](https://github.com/HaroonSaifi17/PrepZoneApi/commit/f16e2d825ab2882f860f7771ce86b0d986731800), and shipped [a follow-up commit titled `minor typo fix`](https://github.com/HaroonSaifi17/PrepZoneApi/commit/e67ad1c98bc76254512cab292a10262293475a78) switching the branch check to array length. That exact mismatch is why I insisted on sharing TypeScript contracts in a single monorepo when building [MeowFi](/case-studies/meowfi-dapp) later.
 
-## Going back through a test
+## Deterministic scoring, Chart.js, and MathJax
 
-Students signed in with Google through Passport. When they submitted a paper, the API compared their answers with the saved key. A correct answer earned four marks, a wrong one cost one, and a skipped question earned zero.
+Submitting a test scores answers positionally against the stored key: plus four for correct answers, minus one for wrong answers, and zero when an answer carries the `999` skipped sentinel, updating top marks, cumulative averages, per-subject accuracy, and time-per-question stats in the student document. Tracking unattempted questions separately matters because two candidates with identical correct counts can finish with very different final marks.
 
-That last distinction mattered. Two students could get the same number of questions right and finish with different scores. I used Chart.js to show correct, incorrect and unattempted questions separately, alongside the time taken and a breakdown by subject. The saved IDs let students open the original questions and compare their answers with the key. Admins could review individual attempts too.
+Result pages rebuild every attempt question-by-question so students and admins can inspect mistakes alongside **MathJax** equations and **Chart.js** accuracy visualizations, while a searchable, paginated notes library handles study PDFs.
 
-By December 2024, I’d moved the API to TypeScript. Looking back, the first test I’d write for that form is a small one. Pick **All**, generate a paper, then check which subjects actually came back.
+## From prototype to production
 
-The history is split across [107 frontend commits](https://github.com/HaroonSaifi17/PrepZone) and [68 backend commits](https://github.com/HaroonSaifi17/PrepZoneApi).
+Across [107 frontend commits](https://github.com/HaroonSaifi17/PrepZone) and [68 backend commits](https://github.com/HaroonSaifi17/PrepZoneApi), PrepZone evolved through clear phases: building core OAuth, JWT migration, MathJax rendering, and test creation in mid-2023; overhauling dashboards, Chart.js reporting, and Multer PDF management by December; tightening validation and fixing the two-repo generator bug in early 2024; and refactoring `PrepZoneApi` into strict TypeScript by December 2024.
+
+PrepZone was the project where I stopped building isolated screens and started thinking in systems, connecting schema modeling, auth boundaries, admin operations, and how a small API contract mismatch between two repositories can stay hidden long after you think a project is finished.

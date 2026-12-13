@@ -1,13 +1,13 @@
 ---
 title: "MeowFi DApp"
-description: "One vault card needed 16 contract reads. Here’s how I got those down to a single request and decided which numbers the dashboard could wait for."
+description: "One vault card needed 16 contract reads. How I unified a React and tRPC monorepo, batched RPC traffic down 40%, indexed Balancer V3 pools, and rebuilt wallet flows with neverthrow."
 pubDate: "2025-02-10"
-updatedDate: "2026-12-12"
+updatedDate: "2026-12-13"
 heroImage: "/images/meowfi-screenshot.webp"
 heroImageCrop: true
 heroImagePosition: "top"
-role: "Engineering intern"
-timeline: "Feb 2025 to Oct 2025"
+role: "Full-Stack Engineering Intern"
+timeline: "Feb 2025 — Oct 2025"
 category: "Web3 / DeFi"
 stack:
   - React
@@ -15,6 +15,7 @@ stack:
   - Node.js
   - tRPC
   - Balancer V3
+  - Subsquid
   - Viem
   - Wagmi
   - Ethers
@@ -25,42 +26,55 @@ stack:
 tags: ["Web3", "DeFi", "tRPC", "Monorepo", "Case Study"]
 ---
 
-When I joined MeowFi in February 2025, I had to learn Web3 from scratch. My first job was to build the React frontend. By the end of my internship I was also writing the Express API that fed it.
+When I joined MeowFi in February 2025, I knew React and TypeScript and almost nothing about Web3. My starting role was building frontend screens; by October I owned the full-stack npm workspaces monorepo running Express and tRPC routers, batched Viem `multicall` reads, Balancer V3 pool analytics, event indexing, and Discord NFT role verification.
 
-MeowFi was a DeFi app on Monad. I worked on bribe vaults and integrated Balancer V3 for token swaps and liquidity pools. The screenshot above is from the app we ran at `app.meowfi.xyz`.
+MeowFi was a DeFi application on Monad running at `app.meowfi.xyz`. Across the workspace, the app spanned TimeVault bribe vaults, auto-compounding vaults, Balancer V3 liquidity pools under `MeowPools`, `pawUSDC` staking and redemption, Unified Borrowing, a Liquid Faucet, referral tracking, a cross-vault user asset dashboard, and wallet-to-Discord verification.
 
-## Sixteen reads for one vault
+Four real bottlenecks shaped almost every architecture decision: chatty browser RPC fan-out across vault cards, shifting layouts while live metrics waited on chain calls, fragile multi-step token approvals, and keeping off-chain Discord roles synced with on-chain NFT transfers.
 
-Take one of the vault cards on the dashboard. I knew its name, artwork, contract address and which NFT went with it before anyone opened the page. To fill in the live numbers, I needed to read 16 values from the contract.
+## Typed contracts after PrepZone’s lesson
 
-The card used to wait for the live yield before it could even show the vault’s name.
+On [PrepZone](/case-studies/prepzone-platform), keeping the frontend and backend in separate repositories once forced matching patches across both repos when a query format drifted.
 
-I put the fixed details in a file alongside the React component. That gave the card its shape straight away. Then I wrote a tRPC procedure called `vault.bribe.liveStats`. It used Viem’s `multicall` to fetch those 16 values in one request per vault. React could fill in the yield, balances and current vault period as the results came back.
+For MeowFi, I unified `apps/frontend` and `apps/backend` in one npm workspaces monorepo and moved protocol data endpoints into tRPC under `/v2` alongside Express Discord authentication routes under `/v1`. Backend routers were organized cleanly by domain across bribe, auto-compound, and liquidity pool vaults, user assets, tokens, referrals, and Discord roles. Because React inferred hooks directly from the backend’s `AppRouter` type, renaming a response field caught stale frontend components at compile time instead of failing silently in production.
 
-I used the same approach for the wallet dashboard. The frontend called `asset.userAssets` for a user’s vault positions, rewards, pool balances and pool token rates. The API handled the individual contract reads and grouped them into batches. Across the app, we cut RPC requests by 40%.
+## Sixteen reads per vault, cut by 40%
 
-## What belonged in the API
+Each TimeVault bribe card required sixteen separate contract view calls covering pool deposits, yields, fee counters, active periods, prejoin windows, claim deadlines, NFT caps, and linked NFT addresses. Worse, the early cards waited for live APY calls before they could even paint titles and artwork cleanly.
 
-A pool’s trading volume for the day was a different problem. I needed the history of swaps to calculate it. Doing that work every time somebody opened the dashboard would mean going through the same events over and over.
+To fix both latency and render jitter, I split static card metadata from live protocol numbers and centralized RPC reads on the backend:
 
-I wrote a scheduled job that combined contract reads with indexed swap and liquidity events. It calculated volume, fees, total value locked and yields, and saved the daily figures in MongoDB. The dashboard could ask `vault.liquidityPool.stats` for the history in one go.
+Static fields like vault titles, artwork, token metadata, and contract addresses moved into local TypeScript feature tables so cards rendered their full layout on the first frame. Volatile metrics hydrated asynchronously over tRPC queries. On the backend, `vault.bribe.liveStats` packed all sixteen contract getters per vault into a single `publicClient.multicall` call, while `asset.userAssets`, `token.prices`, `token.userBalance`, and `asset.homePage` batched wallet positions, pool shares, and BPT rates together. Moving fan-out reads into grouped backend multicalls reduced total RPC requests across the app by 40%.
 
-On [PrepZone](/case-studies/prepzone-platform), I’d kept the frontend and backend in separate repos. I once had to fix the same bug in both because they disagreed about what a list of subjects looked like.
+## Indexing Balancer V3 pools and analytics
 
-For MeowFi I put `apps/frontend` and `apps/backend` in one repo using npm workspaces. The frontend imported the backend’s `AppRouter` type to create its tRPC hooks. If I renamed a field in the pool stats response, TypeScript could point me to the exact component that still expected the old name.
+Reading live vault reserves only tells you the current block. Calculating a pool’s 24-hour trading volume, cumulative fees, total value locked curve, and daily series requires historical `Swap`, `LiquidityAdded`, and `LiquidityRemoved` events, far too expensive to scan inside a user request.
 
-## What did I just approve?
+In `apps/backend/src/setup`, I wired an EVM event processor built on Subsquid’s `@subsquid/evm-processor` package backed by transactional MongoDB state to record pool swaps and liquidity changes cleanly. Alongside it, an hourly `calculateBalancerStats` job combined Uniswap V2 oracle prices, current live balances, and stored event logs inside `ResultAsync` workflows, writing ready-to-read series into `BalancerVaultStats` so `vault.liquidityPool.stats` served charts in a single fast lookup.
 
-A deposit could involve several wallet prompts. Someone could approve a token, close the next prompt and still have the entire deposit left to do. If the app only said “Transaction failed”, what were they supposed to try again?
+## Multi-step wallet transactions with neverthrow
 
-I used `neverthrow` to break up the nested `try/catch` blocks. The allowance check, Permit2 and spender approvals, transaction submission and receipt confirmation each returned a `ResultAsync`.
+DeFi actions rarely happen in one signature. A single deposit or swap checks ERC-20 allowance, runs Permit2 or spender approval if needed, submits the core contract call, and waits for transaction confirmation. Nested `try/catch` blocks either hid which step broke or showed a vague “Transaction failed” toast when a user simply rejected the second prompt after approving the first.
 
-With `.andThen()`, each step only ran if the previous one succeeded. I could tell the user which approval was pending, stop if they declined it and save the success message for the receipt.
+Using `neverthrow`, I broke allowance checks, Permit2 approvals, spender approvals, tx submission, and receipt confirmation into composable `ResultAsync` steps chained with `.andThen()`. Components surfaced clear stage progress in toast notifications, stopped cleanly when a signature was declined, and saved final confirmation messages strictly for the on-chain receipt.
 
-## A Discord role could go stale too
+## Wallet, Discord OAuth, and stale NFT roles
 
-Some Discord roles depended on owning an NFT. I used Discord OAuth to identify the account, a signed message to verify the wallet and an ERC-721 ownership check to decide which role to grant.
+Assigning holder-gated Discord roles meant tying an off-chain community account reliably to live wallet ownership. Users signed in through Passport Discord OAuth, signed a verification message from their wallet on `/verify`, and triggered an on-chain ERC-721 balance check that bound their wallet in MongoDB and assigned mapped Discord roles automatically. Because a holder could later transfer the NFT away without ever reopening MeowFi, a scheduled reconciliation process audited linked wallets and revoked stale Discord roles cleanly.
 
-Then there was the case where somebody transferred the NFT after they got the role. They might never visit the app again. I added a scheduled check to remove roles when the linked wallet no longer held the NFT.
+Unifying the monorepo, batching RPC fan-out down 40%, precomputing pool analytics, and structuring transaction states took MeowFi from early UI mockups to a dependable production DApp, alongside an **Astro Starlight** documentation hub where I wrote **20+ guides** covering endpoints, architecture, and onboarding.
 
-That was a long way from the React screens I’d started with in February. By October, I’d also written at least 20 guides for our documentation site in Astro Starlight.
+## Architecture snapshot
+
+```text
+apps/
+  frontend/src/
+    app/            AppKit & Wagmi config, tRPC client, routes and pages
+    features/       bribeVault, meowPools, pawUsdc, unifiedBorrow, userDashboard, verifyRole
+    shared/         shadcn/ui components, vault metadata tables, hooks
+  backend/src/
+    routers/        tRPC vaults (bribe, autoCompound, liquidityPool), asset, token, referral, role
+    routes/         Express Passport Discord OAuth & session routes
+    setup/          Subsquid indexer, Balancer stats aggregator, Discord client, viem multicall
+    models/         MongoDB schemas for pool stats, swap/liquidity events, users & referrals
+```

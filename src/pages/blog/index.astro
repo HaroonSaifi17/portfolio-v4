@@ -10,7 +10,9 @@ import PostSearch from '../../components/PostSearch.svelte';
 const posts = (await getCollection('blog')).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
-const categories = [...new Set(posts.map(p => p.data.category).filter(Boolean))].sort();
+const categories = [
+  ...new Set(posts.map((p) => p.data.category).filter(Boolean)),
+].sort();
 ---
 
 <Layout
@@ -20,7 +22,7 @@ const categories = [...new Set(posts.map(p => p.data.category).filter(Boolean))]
   imageAlt="Mohd Haroon engineering blog"
   keywords={[
     'engineering blog',
-    'web development articles',
+    'software engineering articles',
     'typescript blog',
     'angular blog',
     'react blog',

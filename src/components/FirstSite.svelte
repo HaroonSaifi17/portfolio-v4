@@ -1,5 +1,11 @@
 <script lang="ts">
-import { ArrowUpRight } from '@lucide/svelte';
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  ArrowUpRight,
+} from '@lucide/svelte';
 import { onMount } from 'svelte';
 
 let preview = $state(false);
@@ -15,7 +21,7 @@ const lines = [
   '  <p>Software engineer</p>',
   '',
   '  <nav>',
-  ...links.flatMap(({name,url}) => [
+  ...links.flatMap(({ name, url }) => [
     `    <a href="${url}">`,
     `      ${name}`,
     '    </a>',
@@ -23,15 +29,49 @@ const lines = [
   '  </nav>',
   '</main>',
 ];
-const keys = ['ESC','/','−','HOME','↑','END','PGUP','TAB','CTRL','ALT','←','↓','→','PGDN'];
+const keys = [
+  'ESC',
+  '/',
+  '−',
+  'HOME',
+  '↑',
+  'END',
+  'PGUP',
+  'TAB',
+  'CTRL',
+  'ALT',
+  '←',
+  '↓',
+  '→',
+  'PGDN',
+];
+const arrows = new Set(['↑', '←', '↓', '→']);
+const arrowNames: Record<string, string> = {
+  '↑': 'Up',
+  '←': 'Left',
+  '↓': 'Down',
+  '→': 'Right',
+};
 let row = $state(5);
 let column = $state(4);
 let command = $state('');
 
 let focused = $state(4);
-const movementKeys: Record<string,string> = {
-  ArrowUp:'↑', k:'↑', ArrowRight:'→', l:'→', ArrowDown:'↓', j:'↓',
-  ArrowLeft:'←', h:'←', Home:'HOME', End:'END', PageUp:'PGUP', PageDown:'PGDN', Escape:'ESC', '/':'/',
+const movementKeys: Record<string, string> = {
+  ArrowUp: '↑',
+  k: '↑',
+  ArrowRight: '→',
+  l: '→',
+  ArrowDown: '↓',
+  j: '↓',
+  ArrowLeft: '←',
+  h: '←',
+  Home: 'HOME',
+  End: 'END',
+  PageUp: 'PGUP',
+  PageDown: 'PGDN',
+  Escape: 'ESC',
+  '/': '/',
 };
 function type(event: KeyboardEvent) {
   const key = movementKeys[event.key];
@@ -46,20 +86,36 @@ function type(event: KeyboardEvent) {
 function move(key: string) {
   command = '';
   switch (key) {
-    case 'PGUP': row = 0; break;
-    case 'PGDN': row = lines.length - 1; break;
-    case '↑': row = Math.max(row - 1, 0); break;
-    case '↓': row = Math.min(row + 1, lines.length - 1); break;
-    case '←': column--; break;
-    case '→': column++; break;
-    case 'HOME': column = 0; break;
-    case 'END': column = lines[row].length - 1; break;
+    case 'PGUP':
+      row = 0;
+      break;
+    case 'PGDN':
+      row = lines.length - 1;
+      break;
+    case '↑':
+      row = Math.max(row - 1, 0);
+      break;
+    case '↓':
+      row = Math.min(row + 1, lines.length - 1);
+      break;
+    case '←':
+      column--;
+      break;
+    case '→':
+      column++;
+      break;
+    case 'HOME':
+      column = 0;
+      break;
+    case 'END':
+      column = lines[row].length - 1;
+      break;
     case '−':
       row = Math.max(0, row - 1);
       column = lines[row].search(/\S/);
       break;
     case '/':
-      row = [5, 8, 11].find(i => i > row) ?? 5;
+      row = [5, 8, 11].find((i) => i > row) ?? 5;
       column = 7;
       command = '/href';
       break;
@@ -67,15 +123,23 @@ function move(key: string) {
       row = row < 5 ? 5 : row < 8 ? 8 : row < 11 ? 11 : 0;
       column = lines[row].search(/\S/);
       break;
-    case 'CTRL': case 'ALT': command = key; break;
-    case 'ESC': break;
+    case 'CTRL':
+    case 'ALT':
+      command = key;
+      break;
+    case 'ESC':
+      break;
   }
   column = Math.max(0, Math.min(column, lines[row].length - 1));
 }
 
 onMount(() => {
-  const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
-  const tick = () => time = clock.format(Date.now());
+  const clock = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  const tick = () => (time = clock.format(Date.now()));
   tick();
   const timer = setInterval(tick, 10000);
   return () => clearInterval(timer);
@@ -112,7 +176,14 @@ onMount(() => {
         <h3>Hi, I’m<br/>Haroon<span>.</span></h3>
         <p>Software engineer</p>
         {#each links as link}
-          <a href={link.url}>{link.name} <ArrowUpRight size="1.2em" /></a>
+          <a href={link.url}>
+            {link.name}
+            {#if link.url.startsWith('#')}
+              <ArrowRight size="1.2em" />
+            {:else}
+              <ArrowUpRight size="1.2em" />
+            {/if}
+          </a>
         {/each}
       {:else}
         <button class="editor" tabindex="-1" aria-label="Run the portfolio preview" onclick={() => preview = true}>
@@ -122,16 +193,34 @@ onMount(() => {
               <span class="source">{#each line.split(/(<\/?\w+|>|"[^"]+"|href)/g) as token}<span class:tag={token.startsWith('<') || token === '>'} class:value={token.startsWith('"')} class:attr={token === 'href'}>{token}</span>{/each}{#if row === i}<i style:left={column+'ch'}></i>{/if}</span>
             </span>
           {/each}
-          <span class="filler">~<br/>~<br/>~</span>
+          <span class="filler">~<br/>~</span>
         </button>
         <div class="mode" aria-hidden="true">
           <b>NORMAL</b><span>index.html</span><span>{row+1}:{column+1}</span>
         </div>
         <div class="command" aria-hidden="true">{command}</div>
+        <span class="sr-only" role="status">Line {row+1}, column {column+1}. {lines[row]} {command}</span>
         <div class="keys" role="group" aria-label="Termux cursor controls">
-          <span class="sr-only" role="status">Line {row+1}, column {column+1}. {lines[row]} {command}</span>
-          {#each keys as key,i}
-            <button tabindex={i === focused ? 0 : -1} onkeydown={type} onclick={() => {focused = i; move(key);}}>{key}</button>
+          {#each keys as key, i}
+            <button
+              class:arrow={arrows.has(key)}
+              aria-label={arrowNames[key]}
+              tabindex={i === focused ? 0 : -1}
+              onkeydown={type}
+              onclick={() => { focused = i; move(key); }}
+            >
+              {#if key === '↑'}
+                <ArrowUp size="2.45cqw" strokeWidth={1.9} aria-hidden="true" />
+              {:else if key === '←'}
+                <ArrowLeft size="2.45cqw" strokeWidth={1.9} aria-hidden="true" />
+              {:else if key === '↓'}
+                <ArrowDown size="2.45cqw" strokeWidth={1.9} aria-hidden="true" />
+              {:else if key === '→'}
+                <ArrowRight size="2.45cqw" strokeWidth={1.9} aria-hidden="true" />
+              {:else}
+                {key}
+              {/if}
+            </button>
           {/each}
         </div>
       {/if}
@@ -149,22 +238,22 @@ onMount(() => {
   }
   .toolbar {
     position: absolute;
-    top: 4%;
-    left: 68%;
-    width: 26%;
-    rotate: 12deg;
+    top: 3.5%;
+    left: 65%;
+    width: 28%;
+    rotate: 11deg;
     text-align: center;
-    font: 600 max(18px,5.3cqw)/1.02 Caveat, cursive;
+    font: 600 max(16px,5cqw)/1.02 Caveat, cursive;
   }
   .toolbar button { min-height: 44px; min-width: 100% }
-  .toolbar svg { width: 62%; margin: .1em 0 0 -12%; transition: transform .25s }
+  .toolbar svg { width: 58%; margin: .1em 0 0 -12%; transition: transform .25s }
   .toolbar button:hover svg { transform: translateX(-.18em) rotate(6deg) }
   .screen {
     position: absolute;
     inset: 3.1% 37.9% 26.1% 10.6%;
     overflow: hidden;
     color: #f2f4fa;
-    font: 500 2.76cqw/1.42 var(--font-mono);
+    font: 500 2.55cqw/1.38 var(--font-mono);
     letter-spacing: 0;
     display: flex;
     flex-direction: column;
@@ -174,23 +263,23 @@ onMount(() => {
   .status { display: flex; justify-content: space-between; align-items: center; padding-inline: 3.1cqw; height: 5.65cqw; font: 650 2.55cqw var(--font-sans) }
   .status svg { width: 10.6cqw }
   #miniature { flex: 1; display: flex; flex-direction: column; min-height: 0; background: var(--editor) }
-  .editor { display: flex; flex-direction: column; text-align: left; padding-block: 1.6cqw 0; flex: 1; overflow: hidden }
-  .line { display: flex; flex: none; gap: 1ch }
-  .number { color: #828ca1; text-align: right; width: 3ch }
+  .editor { display: flex; flex-direction: column; text-align: left; padding-block: 1.4cqw 0; flex: 1; min-height: 0; overflow: hidden }
+  .line { display: flex; flex: none; gap: .9ch; max-width: 100% }
+  .number { color: #828ca1; text-align: right; width: 2.5ch; flex: none }
   .active { background: #242833 }
   .active .number, .tag { color: var(--key) }
   .value { color: #bfdb9a }
   .attr { color: #add7ff }
-  .source { white-space: pre; position: relative }
+  .source { white-space: pre; position: relative; min-width: 0 }
   i { position: absolute; height: 1.2em; width: 1ch; top: .1em; background: #eff5ff; mix-blend-mode: difference }
-  .filler { padding-left: 1ch; color: #657391 }
-  .mode { display: flex; gap: 1ch; align-items: center; background: #2a303d; font-size: 2.6cqw; line-height: 1.55 }
+  .filler { padding-left: 1ch; color: #657391; line-height: 1.3; overflow: hidden }
+  .mode { display: flex; gap: 1ch; align-items: center; background: #2a303d; font-size: 2.55cqw; line-height: 1.55; flex: none }
   .mode b { padding-inline: 1ch; background: var(--key); color: var(--editor); font-weight: 600 }
   .mode span:last-child { margin-left: auto; padding-right: 1ch }
-  .command { height: 4.4cqw; padding-left: 1ch }
-  .keys { display: grid; grid-template-columns: repeat(7, 1fr); background: #030305; padding-block: .8cqw }
-  .keys button { font: 520 2cqw/1 var(--font-sans); min-height: max(24px, 6.2cqw) }
-  .keys button:nth-child(5), .keys button:nth-child(n+11):nth-child(-n+13) { font-size: 3.15cqw }
+  .command { height: 4.2cqw; padding-left: 1ch; flex: none }
+  .keys { display: grid; grid-template-columns: repeat(7, 1fr); background: #030305; padding-block: .7cqw; flex: none }
+  .keys button { display: inline-flex; align-items: center; justify-content: center; font: 520 1.95cqw/1 var(--font-sans); min-height: max(22px, 5.9cqw) }
+  .keys button.arrow { font-size: 2.45cqw }
   .keys button:active, .keys button:hover, .keys button:focus-visible { background: var(--key); color: var(--editor); outline-offset: -1px }
   .gesture { margin: 1.35cqw auto; width: 17cqw; height: .63cqw; border-radius: 5px; background: white }
   #miniature.preview {
@@ -202,14 +291,14 @@ onMount(() => {
   }
   h3 { font: 800 10.7cqw/.94 var(--font-sans); letter-spacing: -.08em }
   .tiny { position: absolute; width: 16cqw; top: 9cqw; right: 1.8cqw; rotate: 8deg }
-  .tiny svg { position: absolute; left: 25%; top: 41%; width: 30% }
+  .tiny svg { position: absolute; left: 27.5%; top: 42.5%; width: 25%; transform: rotate(2.6deg) skewX(-1deg) }
   h3 span { color: var(--primary) }
   p { margin-block: 2cqw 8cqw; font-size: 3.7cqw }
   a { display: flex; align-items: center; justify-content: space-between; padding-block: 5cqw; border-top: 1px solid var(--line) }
   a:hover { color: var(--ink) }
   @container (width < 345px) {
-    .editor { line-height: 1.3 }
-    .toolbar { left: 66%; width: 28% }
+    .editor { line-height: 1.28 }
+    .toolbar { left: 62%; width: 31% }
   }
   :global(html:not(.js)) .toolbar { display: none }
 </style>

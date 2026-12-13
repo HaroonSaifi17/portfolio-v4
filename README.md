@@ -15,7 +15,7 @@ Mohd Haroon’s portfolio, engineering blog, and case studies. The homepage puts
 
 - Start **80 WPM** on the computer. Hover over the letters of the name, tap them, or use Tab and Enter to play along. The tempo matches the typing speed in [Haroon’s essay](src/content/blog/i-wrote-code-by-hand-then-ai-got-too-good-to-ignore.mdx).
 - Pull the headphone cable and let go. Its spring simulation sleeps when the cable settles.
-- Press **Run** on the phone in About to preview a tiny working portfolio. The example is a tribute to [the original phone setup](src/content/blog/how-i-start-my-journey.mdx).
+- Press **Run code** on the phone in About to preview a tiny working portfolio. The example is a tribute to [the original phone setup](src/content/blog/how-i-start-my-journey.mdx).
 - Search the blog, follow topic links, or subscribe at `/rss.xml`. Search queries use `/blog?q=neovim` so a filtered view can be bookmarked.
 
 ## Implementation
@@ -23,7 +23,7 @@ Mohd Haroon’s portfolio, engineering blog, and case studies. The homepage puts
 - Astro serves static HTML and MDX, with Svelte islands for controls. The homepage keeps direct links available with JavaScript disabled.
 - [radio.ts](src/lib/radio.ts) synthesizes the instrumental locally on first play. [cord.ts](src/lib/cord.ts) handles the cable. The computer, disks, and handset use generated WebP artwork. The display graphics, controls, and cable render separately in the browser.
 - GSAP animates the project disks and handset. Reduced motion disables automatic movement and the live waveform.
-- Astro's ClientRouter handles transitions. Internal navigation restores the light or dark theme and the accent selected in the footer.
+- Astro's ClientRouter handles transitions. Internal navigation restores the light or dark theme and the accent selected in the navbar or footer.
 
 Two design references were useful for the interactions. [Yichen Xie’s portfolio breakdown](https://tympanus.net/codrops/2026/10/06/yichen-xie-portfolio/) explores how playful interaction can share space with direct navigation. [Run Rob Run](https://tympanus.net/codrops/2026/08/20/run-rob-run-building-a-music-reactive-goo-with-three-js-and-webgpu/) explores how an audio signal can give an object character.
 
@@ -71,13 +71,13 @@ When the variable is not set, CSP remains disabled.
 
 ## Scripts
 
-| Command | Description |
-| --- | --- |
-| `bun dev` | Start the dev server |
-| `bun run build` | Build the production site |
-| `bun preview` | Preview the production build |
-| `bun lint` | Run Biome lint |
-| `bun format` | Format with Biome |
+| Command         | Description                  |
+| --------------- | ---------------------------- |
+| `bun dev`       | Start the dev server         |
+| `bun run build` | Build the production site    |
+| `bun preview`   | Preview the production build |
+| `bun lint`      | Run Biome lint               |
+| `bun format`    | Format with Biome            |
 
 ## Project Structure
 

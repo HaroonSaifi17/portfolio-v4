@@ -39,7 +39,7 @@ const socials = [
     font-weight: 550;
   }
   .cap, .bottom, .email, .socials { display:flex; align-items:center; justify-content:space-between }
-  .cap a { padding: .6rem; margin: -.6rem; }
+  .cap a { padding: .5rem 0 .5rem .75rem; margin: -.5rem 0 }
   .cap a:hover, .email :global(svg) { color: var(--primary) }
   .email {
     font-size: min(9.1vw, 164px);

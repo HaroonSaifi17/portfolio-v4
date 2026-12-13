@@ -14,20 +14,28 @@ let machine: HTMLButtonElement;
 let face: HTMLElement;
 let cable: SVGPathElement;
 let equalizer: HTMLElement;
-let keyboard: HTMLElement;
+let keyboard = $state<HTMLElement>();
 const letters = 'mohdharoon';
 let lastKey = -1;
 function typeNote(event: KeyboardEvent) {
-  if (!playing || !inView || event.repeat || event.ctrlKey || event.altKey || event.metaKey ||
-      !(event.target instanceof HTMLElement) ||
-      (event.target !== document.body && !event.target.closest('.hero'))) return;
+  if (
+    !playing ||
+    !inView ||
+    event.repeat ||
+    event.ctrlKey ||
+    event.altKey ||
+    event.metaKey ||
+    !(event.target instanceof HTMLElement) ||
+    (event.target !== document.body && !event.target.closest('.hero'))
+  )
+    return;
   const key = event.key.toLowerCase();
   if (key.length !== 1 || !letters.includes(key)) return;
   const next = letters.indexOf(key, lastKey + 1);
   lastKey = next === -1 ? letters.indexOf(key) : next;
-  playKey(keyboard.querySelectorAll('button')[lastKey], lastKey);
+  const button = keyboard?.querySelectorAll('button')[lastKey];
+  if (button) playKey(button, lastKey);
 }
-
 
 function playKey(button: HTMLElement, index: number) {
   radio.note(index);
@@ -86,10 +94,11 @@ onMount(() => {
 
 $effect(() => {
   if (reduced || !inView) return;
-  const release = springCord(cable, position => {
+  const release = springCord(cable, (position) => {
     if (!playing) return;
     const index = Math.round(position * 9);
-    playKey(keyboard.querySelectorAll('button')[index], index);
+    const button = keyboard?.querySelectorAll('button')[index];
+    if (button) playKey(button, index);
   });
   const look = (e: PointerEvent) => {
     const x = (e.clientX / innerWidth - 0.5) * 30;
@@ -395,10 +404,17 @@ $effect(() => {
   }
   .playing .face { visibility: hidden }
   .playing .bars { display: flex }
+  .machine:hover .screen {
+    background: radial-gradient(ellipse, color-mix(in srgb, var(--primary) 16%, transparent), transparent 68%);
+  }
+  .machine:hover .face {
+    filter: drop-shadow(0 0 6px var(--glow));
+  }
   .note {
     position: absolute;
     top: max(37%, 11.3cqw);
     left: 118%;
+    padding-inline: 0.18em;
     font: 600 clamp(22px, 2.25cqw, 38px)/1 Caveat, cursive;
     white-space: nowrap;
     transform: rotate(-7deg);

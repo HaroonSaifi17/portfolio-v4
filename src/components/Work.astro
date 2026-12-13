@@ -67,9 +67,9 @@ const projects = [
     const motion = gsap.matchMedia();
     motion.add('(prefers-reduced-motion: no-preference)', () => {
       gsap.from('.sleeve', {
-        y: 72,
-        rotation: (i) => i % 2 ? 10 : -12,
-        stagger: .09, ease: 'power3.out', duration: .9,
+        y: 44,
+        rotation: (i) => i % 2 ? 7 : -8,
+        stagger: .09, ease: 'power3.out', duration: .85,
         scrollTrigger: {trigger: projects, start: 'top 93%', once: true},
       });
       gsap.from('.handset', {
@@ -100,24 +100,34 @@ const projects = [
 </script>
 
 <style>
-  #work { padding-block: clamp(70px, 8.5vw, 155px) clamp(80px, 10vw, 180px); border-top: 1px solid var(--line) }
+  #work {
+    overflow: clip;
+    padding-block: clamp(70px, 8.5vw, 155px) clamp(80px, 10vw, 180px);
+    border-top: 1px solid var(--line);
+  }
   .projects {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 3vw;
   }
   .project { display: flex; flex-direction: column }
-  .sleeve { width: 95%; align-self: center; margin: 1.3vw auto 3.2vw }
-  .disk { rotate: -7deg; transition: rotate .45s, translate .45s, scale .45s }
+  .sleeve {
+    width: 86%;
+    align-self: center;
+    margin: 1.5vw auto clamp(28px, 4vw, 66px);
+  }
+  .disk { rotate: -6deg; transition: rotate .45s, translate .45s, scale .45s }
   .project:nth-child(2) .disk { rotate: 5deg }
   .project:nth-child(3) .disk { rotate: -4deg }
-  .project:nth-child(4) .disk { rotate: 8deg }
+  .project:nth-child(4) .disk { rotate: 6deg }
   .project:is(:hover,:focus-visible) .disk {
     rotate: 0deg;
     scale: 1.05;
     translate: 0 -6%;
   }
   h3 {
+    position: relative;
+    z-index: 1;
     display: flex;
     justify-content: space-between;
     padding-top: 1.1rem;
@@ -133,10 +143,10 @@ const projects = [
   .eyebrow { margin-top: auto; color: var(--muted-foreground); font-size: clamp(.7rem, .82vw, .94rem) }
   @media(max-width: 980px) {
     .projects { grid-template-columns: 1fr 1fr; gap: 8vw 5vw }
-    .sleeve { width: 84%; margin: 2vw 0 6vw }
+    .sleeve { width: 80%; margin: 2vw auto clamp(28px, 6vw, 52px) }
   }
   @media(max-width: 520px) {
-    .sleeve { width: 100%; margin-bottom: 7vw }
+    .sleeve { width: 82%; margin-bottom: clamp(24px, 7vw, 38px) }
     .projects { row-gap: 12vw }
     h3 { font-size: 5.5vw; padding-top: .7rem }
     p { font-size: .92rem; line-height: 1.34; margin-block: .7rem }

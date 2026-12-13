@@ -2,8 +2,11 @@
 import { onMount } from 'svelte';
 import { Search } from '@lucide/svelte';
 
-let { categories, total }: {
-  categories: {name: string; count: number}[];
+let {
+  categories,
+  total,
+}: {
+  categories: { name: string; count: number }[];
   total: number;
 } = $props();
 let query = $state('');
@@ -13,7 +16,8 @@ let count = $state(0);
 onMount(() => {
   const params = new URLSearchParams(window.location.search);
   query = params.get('q') ?? '';
-  category = categories.find(c => c.name === params.get('category'))?.name ?? '';
+  category =
+    categories.find((c) => c.name === params.get('category'))?.name ?? '';
   filter();
 });
 
@@ -22,8 +26,9 @@ function filter() {
   count = 0;
   const rows = document.querySelectorAll<HTMLElement>('[data-post]');
   for (const row of rows) {
-    row.hidden = Boolean(category && row.dataset.category !== category) ||
-      !terms.every(term => row.dataset.post?.includes(term));
+    row.hidden =
+      Boolean(category && row.dataset.category !== category) ||
+      !terms.every((term) => row.dataset.post?.includes(term));
     if (!row.hidden) count++;
   }
 }
@@ -39,7 +44,8 @@ function update(value: string, name: string) {
   else url.searchParams.delete('category');
   history.replaceState(history.state, '', url);
   const journal = document.querySelector('.journal');
-  if (journal && journal.getBoundingClientRect().top < 0) journal.scrollIntoView();
+  if (journal && journal.getBoundingClientRect().top < 0)
+    journal.scrollIntoView();
 }
 </script>
 
@@ -55,9 +61,11 @@ function update(value: string, name: string) {
       </button>
     {/each}
   </div>
-  <div role="status">
-    {#if query}
-      {count === 0 ? 'No matching posts.' : count === 1 ? '1 matching post' : count + ' matching posts'}
+  <div class="status" role="status">
+    {#if query || category}
+      <span>
+        {count === 0 ? 'No matching posts.' : count === 1 ? '1 matching post' : count + ' matching posts'}
+      </span>
       <button class="clear" onclick={() => update('', '')}>Reset</button>
     {/if}
   </div>
@@ -73,7 +81,9 @@ function update(value: string, name: string) {
   .filters button { display: flex; justify-content: space-between; align-items: center; font-size: 1.07rem; letter-spacing: -.02em; font-weight: 550; color: var(--muted-foreground); width: 100%; padding: .77rem 0; border-bottom: 1px solid var(--line) }
   .filters button:hover { color: var(--ink) }
   .filters button[aria-pressed=true] { font-weight: 700; color: var(--ink); border-color: var(--primary) }
-  .clear { text-decoration: underline; text-underline-offset: .23em; margin-left: .5rem; font-weight: 620 }
+  .clear { text-decoration: underline; text-underline-offset: .23em; font-weight: 620; color: var(--ink) }
+  .status { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; font-size: .92rem; color: var(--muted-foreground) }
+  :global(.posts:not(:has(a:not([hidden])))) { border-top-color: transparent }
   :global(html:not(.js)) aside { display: none }
   @media(max-width: 820px) {
     aside { position: static; margin-bottom: 1.75rem }

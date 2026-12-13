@@ -1,40 +1,40 @@
 ---
 title: "Cursor is cool, but I’m sticking with Neovim"
-description: "I learned Vim motions on an Android phone. By the time I could finally install whatever editor I wanted, I already had one."
+description: "I didn’t switch to Neovim to be a terminal purist. I started on an Android phone in Termux, and three years later LazyVim handles the config while the editor stays out of my way."
 pubDate: "2025-07-07"
-updatedDate: "2026-12-12"
+updatedDate: "2026-12-13"
 category: "Tools"
 tags: ["Neovim", "Developer Workflow", "Tooling", "AI Coding"]
 ---
 
 I never switched to Neovim. That’s the part I usually have to explain.
 
-Everybody seems to be moving from VS Code to Cursor, and here I am still using a terminal editor. You’d think I had a whole phase where I decided to get rid of my mouse and learn Vim motions to save a few seconds.
+Everybody seems to be moving from VS Code to Cursor, and here I am still living inside a terminal editor. From the outside, it looks like I woke up one morning, threw out my mouse, and memorised Vim motions just to shave a quarter of a second off file jumps.
 
-I didn’t even have a computer.
+Truth is, I didn’t even own a computer.
 
-All I wanted to do was write some HTML on my Android phone. I tried pretty much every HTML editor I could find on the Play Store. They were all missing something. Then I found Termux, which gave me a terminal on Android, and inside that terminal I could run Neovim.
-
-That’s where I wrote [my first portfolio](/blog/how-i-start-my-journey). By the time I got a laptop, I was already used to editing files that way. I never even installed VS Code.
+All I wanted was to write some HTML on my Android phone. I tried almost every code editor on the Play Store, and all of them fell short on basics. Then I found Termux, which gave me a real terminal on Android, and inside that terminal I could run Neovim. That’s where I wrote [my first portfolio](/blog/how-i-start-my-journey). By the time I finally got a laptop, the habit was already locked in. I never even installed VS Code.
 
 ## I did go a little overboard
 
-I started looking at other people’s Neovim configs on GitHub. Getting Tree-sitter and the language servers working in mine was a pain back then, but I quite enjoyed messing around with the config. At one point I had more than 150 plugins working together.
+Once I had a proper machine, I started reading dotfile repositories on GitHub. Early on, getting Tree-sitter and language servers working reliably took hours of Lua debugging just to match what worked out of the box elsewhere.
 
-I was very proud of that setup. After two or three years of maintaining it, I was also very tired of it.
+If you don’t prune a custom setup, though, it takes over. At one point I had more than 150 plugins running cleanly together. I was proud of it, and after two or three years of chasing breaking plugin updates, I was also exhausted by it.
 
-So I switched to LazyVim and let somebody else take care of most of the configuration. Funny thing is, I managed to get 150 plugins working before I’d learnt all the Vim motions. I’m still picking those up one at a time.
+So I switched to LazyVim. It gives me the same keyboard-first editor with a fraction of the upkeep, wiring Blink, Snacks, Tree-sitter, and Copilot cleanly while letting me adjust only what I actually touch. If someone wants to try Neovim today without spending a weekend fighting `init.lua`, starting on LazyVim makes far more sense; you can always strip things down later once you know what you use. Funny enough, I had 150 plugins configured smoothly long before I’d learnt most Vim motions. I’m still picking those up bit by bit.
 
 ## Where I draw the line with Cursor
 
-I’ve used GitHub Copilot since 2023. To me it’s a very good autosuggestion tool. That’s about it.
+I’ve used GitHub Copilot since 2023. To me it’s a very good autosuggestion tool, great for boilerplate and repetitive edits, and that’s where it ends.
 
-I can see the appeal of having the chat and the agent right there in Cursor. If I’m stuck on a problem and all I want is to get it fixed, of course I’d like somebody to do it for me.
+I understand why Cursor has so much momentum with built-in chat and inline agents. When your main goal is closing a ticket as quickly as possible, having an agent edit across files inside the IDE is genuinely strong.
 
-The bit I have trouble with is knowing when to ask. Take that first portfolio. I was genuinely excited when I got the navbar working. Imagine handing that job to an agent. What would I have done with the time I saved? I was there to figure out how to make a navbar.
+Still, raw speed isn’t the whole point when you’re building foundational judgment. Tools that strip away every ounce of friction early on can quietly shortcut the struggle too, and the struggle is usually where you learn how things actually fit together. Take that first portfolio: getting a CSS navbar to behave felt absurdly difficult back then, yet working through it taught me layout rules I still rely on. I don’t want an editor that tries to think for me by default. I want one that stays quiet until I ask for help.
 
-I’m quite happy for LazyVim to set up my editor for me now. I’ve spent years doing that. There are still plenty of things I want to have a go at myself, even if I’m painfully slow the first time.
+## Why I stay
 
-For now I’m sticking with Neovim.
+For me, staying in Neovim isn’t about typing speed benchmarks or being contrarian. Everything I work with stays inside one terminal context: editor, Git, tests, and dev servers share the same tmux session with zero window juggling. Vim motions like `d2w` or `ci"` behave like a compact grammar instead of isolated shortcuts, and every mapping in my config exists because I put it there.
 
-*May 2026. I changed my mind about how much I’d let an agent do. [Here’s what changed and where I still use Neovim.](/blog/i-wrote-code-by-hand-then-ai-got-too-good-to-ignore)*
+The joy has always been in the tinkering, the problem-solving, and the slow, steady process of getting better at engineering. And for that journey, Neovim is still the right companion.
+
+*May 2026. Models got capable enough that I eventually built an OpenCode and Neovim workflow on top of this setup. [Here’s what changed, and where Neovim still sits in my day-to-day.](/blog/i-wrote-code-by-hand-then-ai-got-too-good-to-ignore)*

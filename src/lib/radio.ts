@@ -251,7 +251,7 @@ export function createRadio() {
       if (ctx) setTimeout(() => void ctx.close(), 64);
     },
     level() {
-      if (!player || player.ctx.state !== 'running') return 0;
+      if (player?.ctx.state !== 'running') return 0;
       player.meter.getFloatTimeDomainData(samples);
       let power = 0;
       for (const value of samples) power += value * value;

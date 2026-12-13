@@ -1,9 +1,24 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "@fontsource/anton/latin-400.css";
-@import "@fontsource/ibm-plex-mono/latin-500.css";
 @plugin "@tailwindcss/typography";
 @custom-variant dark (&:is(.dark *));
+
+@font-face {
+  font-family: Anton;
+  src: url("@fontsource/anton/files/anton-latin-400-normal.woff2")
+    format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2")
+    format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
 
 @font-face {
   font-family: "DM Sans";
@@ -339,6 +354,15 @@
 .prose :where(code)::after {
   content: none;
 }
+code:not(pre code) {
+  background: var(--muted);
+  padding: 0.2em 0.4em;
+  font-size: 0.85em;
+  font-weight: 600;
+  border-radius: 0.25em;
+  font-family: var(--font-mono);
+}
+
 /* rehype-pretty-code styles */
 [data-rehype-pretty-code-figure] pre {
   border: 1px solid var(--border);
@@ -373,15 +397,6 @@
   font-weight: 700;
   font-family: var(--font-mono);
   color: var(--muted-foreground);
-}
-
-code:not(pre code) {
-  background: var(--muted);
-  padding: 0.2em 0.4em;
-  font-size: 0.85em;
-  font-weight: 600;
-  border-radius: 0.25em;
-  font-family: var(--font-mono);
 }
 
 [data-line-numbers] {
@@ -479,12 +494,21 @@ code:not(pre code) {
   filter: var(--equipment, none);
 }
 .dark .disk {
-  filter: var(--plastic, brightness(1)) brightness(.92) drop-shadow(2px 14px 18px #0006);
+  filter: var(--plastic, brightness(1)) brightness(0.92)
+    drop-shadow(2px 14px 18px #0006);
 }
 .dark .radio-art {
-  filter: var(--equipment, brightness(1)) brightness(.9) contrast(1.04);
+  filter: var(--equipment, brightness(1)) brightness(0.9) contrast(1.04);
 }
-[data-palette="default"] { --swatch: var(--default); }
-[data-palette="cobalt"] { --swatch: var(--cobalt); }
-[data-palette="forest"] { --swatch: var(--forest); }
-[data-palette="amber"] { --swatch: var(--amber); }
+[data-palette="default"] {
+  --swatch: var(--default);
+}
+[data-palette="cobalt"] {
+  --swatch: var(--cobalt);
+}
+[data-palette="forest"] {
+  --swatch: var(--forest);
+}
+[data-palette="amber"] {
+  --swatch: var(--amber);
+}

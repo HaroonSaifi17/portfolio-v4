@@ -1,66 +1,56 @@
 ---
-title: "Four years of building software and I’m still a fresher"
-description: "I spent most of my BTech building things. In my final year I found myself wishing I’d paid more attention to the first round of campus placements."
+title: "Being a full stack fresher in 2026: the part nobody warns you about"
+description: "I spent four years building real software in college. In my final year of BTech, the harder lesson was how broken the entry-level hiring pipeline really is."
 pubDate: "2026-04-14"
-updatedDate: "2026-12-12"
+updatedDate: "2026-12-13"
 category: "Career"
-tags: ["Career", "Full Stack", "AI", "India Job Market"]
+tags: ["Career", "Software Engineering", "AI", "India Job Market"]
 ---
 
-In my first year of engineering, I applied to the tech societies in my college. I showed them my portfolio and a mock test website I was building. I got into every society I applied to.
+Let me put this plainly first. I spent four years in college learning how software actually works end to end: frameworks, APIs, databases, MathJax, Docker, cloud infrastructure, Web3, system architecture. When you come out the other side with real deployed products and a startup internship, you expect the job market to meet you halfway.
 
-I figured that by the time I sat for placements, I’d have much better projects to show. I’d probably have an internship on my CV too.
+It didn’t.
 
-It’s April 2026. I’m in my final year of ECE, looking for my first full-time job in India. I’ve got the projects and the internship. The part I took for granted was that somebody would actually look at the work.
+Back in my first year, showing a mock test platform and a personal portfolio got me accepted into every tech society on campus. By April 2026, sitting in my final year of ECE looking for my first full-time engineering role in India, I had far stronger work to point to in [PrepZone](/case-studies/prepzone-platform), [MeowFi](/case-studies/meowfi-dapp), and real production postmortems. The part nobody warns you about is that having solid work doesn’t mean anyone will open the link.
 
-## What I mean when I put “full stack” on my CV
+## What “full stack” actually turned into
 
-I [learnt Angular to rebuild my portfolio](/blog/how-i-start-my-journey). When a friend pitched me the idea for [PrepZone](/case-studies/prepzone-platform), I got to use it for something quite different. Students preparing for JEE and NEET could take mock tests online.
+When people say full stack, they still picture somebody wiring a React frontend to a Node backend. That’s the 2015 definition. Today, trying to claim full-stack competence drags you across almost every layer of modern engineering: TypeScript UIs, meta-frameworks with SSR and RSC, multiple backend stacks including corporate Java and Spring Boot, relational and document databases, CI/CD, Docker, cloud networking, authentication, system design, and increasingly AI or Web3 integrations too.
 
-Take something as small as putting a maths question on the screen. I had to learn enough MathJax to display the equation. Then I needed a way for an admin to type it in and see how it would look to a student. By the time I had the whole test working, I’d written an admin panel and a backend in Node and Express. I rewrote the backend several times.
+None of that breadth came from chasing buzzwords. I loved fixing a UI detail on [PrepZone](/case-studies/prepzone-platform) and ending up learning MathJax, Express routers, and MongoDB aggregation. At [MeowFi](/case-studies/meowfi-dapp), I joined to build React views and ended up owning backend tRPC contracts and batched `multicall` reads. Even hosting my portfolio taught me [how to debug SSR container crashes in production](/blog/i-tried-azure-web-app-and-its-frustrating).
 
-Even putting my portfolio online turned into a project. I had some Azure student credits, so I learnt enough Docker and GitHub Actions to deploy it myself. I also managed to [take it down while I was applying for internships](/blog/i-tried-azure-web-app-and-its-frustrating).
+The trap is that the finish line doesn’t exist. It plays out like a treadmill, not a roadmap: HTML and CSS feel straightforward, JavaScript gets heavier, you pick React or Angular, then you need Node and databases, then Docker and AWS, and then half the enterprise listings still ask for Java Spring Boot. After four years of BTech, I still wouldn’t claim confidence in more than seventy percent of that surface.
 
-I joined [MeowFi](/case-studies/meowfi-dapp) as an intern to work on the React frontend. I barely knew anything about Web3. By the end I was writing backend procedures and batching reads from smart contracts.
+## The market versus what companies filter on
 
-I enjoyed this part of college a lot. I could sit down to fix one thing on the frontend and end up learning a whole new subject. After four years I still hesitate when I see a full-stack job description and try to tick off everything on it.
+Look at the numbers behind fresher hiring. Entry-level software postings dropped roughly sixty percent between 2022 and 2024 while demand for AI specialists jumped nearly half. Across large tech companies, new graduates account for under six percent of hires, explicitly junior postings make up under three percent of openings, and computer science graduate unemployment climbed past six percent.
 
-## Then I started reading job descriptions
+In India, most fresher listings collapse into three buckets: algorithmic problem-solving for mass campus and big-tech rounds, Java Spring Boot roles maintaining legacy enterprise systems, or vague full-stack descriptions expecting cloud and system design alongside three or more years of professional experience.
 
-I’d see a full-stack opening asking for React, Node, experience with deployment and some understanding of system design. Great, I could talk about all of that.
+Given a spare evening, I’d gladly spend it figuring out why a dashboard fires sixteen contract requests when one batch will do. Yet when an automated filter screens first on IIT or NIT pedigree, CGPA cutoffs, and timed HackerRank rounds, nobody even opens your GitHub or live project before rejecting you. I wish I’d taken that gatekeeping seriously earlier in college.
 
-Three years of professional experience required.
+## Then AI walked in
 
-For the fresher openings, I kept seeing Java and Spring Boot. Or there’d be a CGPA cutoff and a timed round on data structures and algorithms. Which college you went to could matter before you even got that far.
+Right as junior hiring tightened, AI coding assistants crossed a threshold. GitHub’s research found developers finishing tasks up to fifty-six percent faster with AI assistance, Microsoft noted AI generates twenty to thirty percent of internal code, and companies from Klarna to Salesforce paused or trimmed junior hiring.
 
-I’m fine with a company asking me to solve a DSA problem. What bothers me is how easy it is to spend four years preparing for the part of the interview you might never get to.
+The blunt reality is that the exact scaffolding I spent college learning, such as standard CRUD APIs, database wiring, and form validation, can now be generated cleanly by an agent in minutes.
 
-Given a free evening, I’d happily spend it figuring out why a page was making sixteen requests when one would do. I could also spend it on LeetCode. If the first round is on HackerRank, I know which one is more likely to get me through it. I wish I’d given that some thought earlier.
+What bothers me most is the experience paradox that creates. People keep telling freshers to simply review what AI produces, as if review taste appears out of thin air. Think back to those messy early rewrites of PrepZone: the first time I built that API, I couldn’t have spotted subtle structural mistakes in an AI diff. I only learnt what fragile architecture felt like when I tried changing a feature two weeks later and broke my own code.
 
-## I’m automating the work I learnt from
+If companies automate the routine tickets and stop hiring juniors today, they starve their own senior pipeline by 2030. Nobody in corporate hiring plans for 2030, though; they optimize for this quarter’s budget. Dealing with 2026 falls on us.
 
-I ask coding agents to set up APIs, write database queries and connect them to the frontend. It saves me a lot of time.
+## Freelancing and UI/UX aren’t simple exits either
 
-But I keep thinking about those rewrites of PrepZone. The first time I wrote that backend, I wouldn’t have known what to look for in a code review. I had to come back to my own code, try to change something and see what a mess I’d made of it.
+Whenever campus placements look bleak, someone suggests freelancing. In India, small-business website work has turned into a race against free no-code templates on Framer and Webflow. Try explaining why custom code costs more than five thousand rupees when a client already likes a prebuilt template. Even worse, plenty of HR teams treat freelance history as a red flag rather than experience, assuming your focus will stay divided.
 
-That’s the part I find odd about telling freshers to just review what AI writes. **Where do you get the experience to do that well?**
+The other common advice is to stand out through Awwwards-grade visual design. I’ve wanted to build an unforgettable interactive site like that for years. I can inspect an animation and work out the engineering behind it, yet designing original visual taste from a blank canvas takes years of dedicated Figma and motion craft. Taste is its own discipline.
 
-I don’t know how many junior openings AI has cost us. I do worry about what happens if a team can hand off the simple tickets to an agent and only wants to hire people who’ve already worked on the difficult ones.
+## What I’d actually change
 
-## “Just freelance”
+I don’t believe in canned ten-step job hacks, just a few lessons I wish I’d acted on sooner. First, stop chasing every box on the full-stack checklist; pick either frontend depth or backend systems depth, and know the other half well enough to work smoothly across teams. Second, learn Java and Spring Boot early if corporate India is your target, regardless of how unglamorous it looks online. Third, build real deployed software with actual failure modes instead of clone apps, and treat coding agents like fast juniors who need supervision rather than letting them replace the fundamentals that let you catch bugs.
 
-I’ve been freelancing alongside college. Try explaining to a client why their website should cost more than ₹5,000 when they’ve already found a Framer template they like. For a simple business website, they might genuinely be fine with the template.
+Most importantly, take networking and referrals seriously from day one. A referral raises interview odds several times over simply because a human finally opens your link, and well-funded startups care infinitely more about what you shipped than your college tier. That’s how I landed my role at [MeowFi](/case-studies/meowfi-dapp).
 
-Then, when you apply for a full-time role, some recruiters worry you’ll keep taking on client work. The same experience you thought would help you can become something you have to defend.
+Full-stack engineering isn’t worthless in 2026; knowing how systems fail across layers builds debugging instinct nothing else teaches. Being a fresher in India just means navigating a broken credential filter with real skills, and getting clear on whether you’re optimizing for corporate rounds, early startups, client work, or building something of your own.
 
-Another suggestion I hear is to learn UI/UX so my work stands out. I’d love to. I’ve wanted to make one of those portfolio sites you see on Awwwards for years. I can look at one and work out how I’d implement a particular interaction. Coming up with the idea for it in the first place is a completely different skill.
-
-## What I’d change if I were starting college again
-
-I’d still build PrepZone. I’d probably still rewrite the backend.
-
-I’d start looking at the companies I wanted to join much earlier. If the roles I liked all asked for Spring Boot, I’d learn Java. If they had a DSA round, I’d practise for it alongside development. And I’d pick one side of the stack to get particularly good at. There’s easily another four years’ worth of things I could convince myself I need to learn.
-
-I’d also spend more time talking to people about what I’m building. I used to think having the code on GitHub and the project live was enough. A referral can get somebody to open that link. At a small startup I got to work on things I’d never done before, and I’d like to find another team willing to give me that chance.
-
-I’m still figuring this out. If you got your first job off the back of a project you built in college, [I’d love to hear how you got somebody to look at it](mailto:me@haroonsaifi.dev).
+If you broke into your first role on the strength of college projects, [I’d genuinely like to hear how you got someone to open that link](mailto:me@haroonsaifi.dev).

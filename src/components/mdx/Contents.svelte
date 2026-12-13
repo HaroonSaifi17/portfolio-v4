@@ -4,7 +4,11 @@ import { Check, ChevronDown, Link, SquarePen } from '@lucide/svelte';
 import { onMount } from 'svelte';
 import { tagSlug } from '../../lib/tagSlug';
 
-let { sections, tags, editUrl }: {
+let {
+  sections,
+  tags,
+  editUrl,
+}: {
   sections: MarkdownHeading[];
   tags: string[];
   editUrl?: string;
@@ -25,20 +29,22 @@ async function copyLink() {
     feedback = 'Select the address in your browser to copy';
   }
   clearTimeout(timeout);
-  timeout = setTimeout(() => feedback = '', 2500);
+  timeout = setTimeout(() => (feedback = ''), 2500);
 }
 
 onMount(() => {
   const story = document.getElementById('story');
   if (!story) return;
-  const targets = sections.map(s => document.getElementById(s.slug));
+  const targets = sections.map((s) => document.getElementById(s.slug));
   let frame = 0;
   const update = () => {
     frame = 0;
     const { top, height } = story.getBoundingClientRect();
     const fraction = (24 - top) / Math.max(1, height - innerHeight + 48);
     progress = Math.round(100 * Math.min(1, Math.max(fraction, 0)));
-    const current = targets.findLast(el => el && el.getBoundingClientRect().top < innerHeight * .28);
+    const current = targets.findLast(
+      (el) => el && el.getBoundingClientRect().top < innerHeight * 0.28,
+    );
     active = current?.id ?? 'story';
   };
   const schedule = () => {
@@ -66,13 +72,25 @@ onMount(() => {
     <span class="percent" aria-label={progress + '% read'}>
       {#if progress === 100}
         <svg viewBox="0 0 32 24" width="24" fill="var(--primary)" aria-hidden="true">
+          <title>Finished reading</title>
           <rect width="32" height="24" rx="6" />
           <path d="M9 6v5m14-5v5m-12 4q5 6 10 0" fill="none" stroke="var(--primary-foreground)" stroke-width="2.7" stroke-linecap="round"/>
         </svg>
       {:else}{progress}%{/if}
     </span>
     <button class="fold" aria-controls="outline" aria-expanded={expanded} onclick={() => expanded = !expanded}>
-      On this page <ChevronDown size={17} />
+      <span>On this page</span>
+      <span class="fold-meta">
+        <span class="percent" aria-label={progress + '% read'}>
+          {#if progress === 100}
+            <svg viewBox="0 0 32 24" width="24" fill="var(--primary)" aria-hidden="true">
+              <rect width="32" height="24" rx="6" />
+              <path d="M9 6v5m14-5v5m-12 4q5 6 10 0" fill="none" stroke="var(--primary-foreground)" stroke-width="2.7" stroke-linecap="round"/>
+            </svg>
+          {:else}{progress}%{/if}
+        </span>
+        <ChevronDown size={17} />
+      </span>
     </button>
   </div>
 
@@ -117,6 +135,7 @@ onMount(() => {
   .meter { height: 3px; background: var(--line) }
   .meter div { background: var(--primary); height: 100%; transform-origin: left }
   .fold { display: none }
+  .fold-meta { display: flex; align-items: center; gap: .6rem }
   ol { margin-left: -.65rem }
   li a {
     display: grid;
