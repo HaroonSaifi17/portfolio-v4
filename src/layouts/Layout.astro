@@ -25,6 +25,7 @@ interface Props {
   modifiedDate?: Date | string;
   noindex?: boolean;
   section?: string;
+  category?: string;
   tags?: string[];
   keywords?: string[];
   breadcrumbs?: Array<{ name: string; item: string }>;
@@ -48,6 +49,7 @@ const {
   modifiedDate,
   noindex = false,
   section,
+  category,
   tags = [],
   keywords = [],
   breadcrumbs = [],
@@ -168,30 +170,21 @@ const pageSchema =
             url: imageUrl,
             width: imageWidth,
             height: imageHeight,
-            alt: imageAlt,
+            caption: imageAlt,
           },
         ],
         datePublished: publishedISO,
         dateModified: modifiedISO ?? publishedISO,
-        author: {
-          '@type': 'Person',
-          name: authorName,
-          url: authorUrl ?? site.toString(),
-          '@id': authorUrl ? `${authorUrl}#person` : personSchemaId,
-        },
-        publisher: {
-          '@type': 'Person',
-          name: 'Mohd Haroon',
-          url: site.toString(),
-          '@id': personSchemaId,
-          logo: {
-            '@type': 'ImageObject',
-            url: new URL('/favicon.svg', site).toString(),
-            width: 512,
-            height: 512,
-          },
-        },
-        articleSection: section,
+        author: authorUrl
+          ? {
+              '@type': 'Person',
+              name: authorName,
+              url: authorUrl,
+              '@id': `${authorUrl}#person`,
+            }
+          : { '@id': personSchemaId },
+        publisher: { '@id': personSchemaId },
+        articleSection: category ?? section,
         keywords: allKeywords.join(', '),
         inLanguage: 'en-US',
         isPartOf: { '@id': websiteSchemaId },
@@ -212,7 +205,7 @@ const pageSchema =
             url: imageUrl,
             width: imageWidth,
             height: imageHeight,
-            alt: imageAlt,
+            caption: imageAlt,
           },
           inLanguage: 'en-US',
           isPartOf: { '@id': websiteSchemaId },
@@ -230,7 +223,7 @@ const pageSchema =
             url: imageUrl,
             width: imageWidth,
             height: imageHeight,
-            alt: imageAlt,
+            caption: imageAlt,
           },
           inLanguage: 'en-US',
           isPartOf: { '@id': websiteSchemaId },
@@ -311,8 +304,8 @@ const ogLocale = 'en_US';
     <meta name="twitter:creator" content="@HaroonSaifi17_" />
     <meta name="twitter:label1" content={readingTimeMinutes ? 'Reading time' : 'Written by'} />
     <meta name="twitter:data1" content={readingTimeMinutes ? `${readingTimeMinutes} min read` : 'Mohd Haroon'} />
-    <meta name="twitter:label2" content={section ?? 'Category'} />
-    <meta name="twitter:data2" content={section ?? 'Software Engineering'} />
+    <meta name="twitter:label2" content={category ? 'Category' : section ? 'Section' : 'Focus'} />
+    <meta name="twitter:data2" content={category ?? section ?? 'Software Engineering'} />
 
     {
       publishedISO && (

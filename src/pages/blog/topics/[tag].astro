@@ -41,7 +41,7 @@ const pageDescription = `Engineering articles and case studies tagged "${tag.nam
     { name: tag.name, item: `/blog/topics/${tag.slug}` },
   ]}
 >
-  <Navbar client:load />
+  <Navbar client:load pathname={Astro.url.pathname} />
 
   <main class="wrap archive" id="main">
     <a href="/blog/topics" class="nav-link-hover eyebrow">← All topics</a>

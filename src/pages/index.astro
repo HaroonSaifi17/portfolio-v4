@@ -29,7 +29,7 @@ const recentPosts = (await getCollection('blog'))
   ]}
   breadcrumbs={[{ name: 'Home', item: '/' }]}
 >
-  <Navbar client:load />
+  <Navbar client:load pathname={Astro.url.pathname} />
 
   <main id="main">
     <Hero client:load />

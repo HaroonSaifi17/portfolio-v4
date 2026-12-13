@@ -1,7 +1,10 @@
 <script lang="ts">
-import Swatches from './Swatches.svelte';
-import { onMount } from 'svelte';
+import { navigate } from 'astro:transitions/client';
 import { ArrowUpRight, Menu, X } from '@lucide/svelte';
+import { onMount } from 'svelte';
+import Swatches from './Swatches.svelte';
+
+let { pathname = '' }: { pathname?: string } = $props();
 
 const links = [
   ['Work', '/#work'],
@@ -14,21 +17,37 @@ let open = $state(false);
 let toggle: HTMLButtonElement;
 let theme: HTMLButtonElement;
 let picker: HTMLDetailsElement;
+let currentPath = $state<string | null>(null);
+const path = $derived(currentPath ?? pathname);
+
+function isActive(href: string) {
+  if (href.startsWith('/#')) return false;
+  return path === href || path.startsWith(`${href}/`);
+}
+
 function dismiss(event: Event) {
-  if (event.target instanceof Node && !picker.contains(event.target))
+  if (picker && event.target instanceof Node && !picker.contains(event.target))
     picker.open = false;
 }
-let path = $state('');
+
+function syncRoute() {
+  currentPath = window.location.pathname;
+  open = false;
+  if (picker) picker.open = false;
+}
+
 onMount(() => {
   theme.setAttribute(
     'aria-pressed',
     String(document.documentElement.classList.contains('dark')),
   );
-  path = window.location.pathname;
+  currentPath = window.location.pathname;
+  document.addEventListener('astro:page-load', syncRoute);
+  return () => document.removeEventListener('astro:page-load', syncRoute);
 });
 
 function shortcuts(event: KeyboardEvent) {
-  if (event.key === 'Escape' && picker.open) {
+  if (event.key === 'Escape' && picker?.open) {
     picker.open = false;
     picker.querySelector('summary')?.focus();
   }
@@ -47,7 +66,7 @@ function shortcuts(event: KeyboardEvent) {
   const key = event.key.toLowerCase();
   if (key === 't') theme.click();
   const index = ['w', 'e', 'b', 'c'].indexOf(key);
-  if (index >= 0) window.location.assign(links[index][1]);
+  if (index >= 0) void navigate(links[index][1]);
 }
 </script>
 
@@ -82,7 +101,7 @@ function shortcuts(event: KeyboardEvent) {
   </div>
   <div class="links" class:open id="links">
     {#each links as [label, href]}
-      <a {href} class="nav-link-hover" class:active={path.startsWith(href)} data-astro-prefetch onclick={() => open = false}>{label}</a>
+      <a {href} class="nav-link-hover" class:active={isActive(href)} data-astro-prefetch onclick={() => open = false}>{label}</a>
     {/each}
   </div>
 </nav>

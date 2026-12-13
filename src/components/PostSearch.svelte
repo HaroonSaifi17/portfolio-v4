@@ -22,7 +22,7 @@ onMount(() => {
 });
 
 function filter() {
-  const terms = query.toLowerCase().trim().split(/\s+/);
+  const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   count = 0;
   const rows = document.querySelectorAll<HTMLElement>('[data-post]');
   for (const row of rows) {
@@ -44,8 +44,14 @@ function update(value: string, name: string) {
   else url.searchParams.delete('category');
   history.replaceState(history.state, '', url);
   const journal = document.querySelector('.journal');
-  if (journal && journal.getBoundingClientRect().top < 0)
-    journal.scrollIntoView();
+  if (journal && journal.getBoundingClientRect().top < 0) {
+    const firstVisible = document.querySelector<HTMLElement>(
+      '[data-post]:not([hidden])',
+    );
+    if (!firstVisible || firstVisible.getBoundingClientRect().top < 0) {
+      journal.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
 }
 </script>
 

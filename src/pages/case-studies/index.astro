@@ -28,7 +28,7 @@ const studies = (await getCollection('case-studies')).sort(
     { name: 'Case Studies', item: '/case-studies' },
   ]}
 >
-  <Navbar client:load />
+  <Navbar client:load pathname={Astro.url.pathname} />
 
   <main class="wrap archive" id="main">
     <header class="archive-head">

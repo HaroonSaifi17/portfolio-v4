@@ -17,38 +17,54 @@ const {
   pubDate,
   updatedDate,
   heroImage,
+  category,
   slug,
   tags = [],
   wordCount,
   readingTimeMinutes,
 } = Astro.props;
 
-const covers: Record<string, { image: string; width: number; height: number }> =
+const covers: Record<
+  string,
   {
-    '/images/angular-19-thumbnail.webp': {
-      image: '/images/og-angular.jpg',
-      width: 1100,
-      height: 619,
-    },
-    '/images/azure-thumbnail.webp': {
-      image: '/images/og-azure.jpg',
-      width: 1200,
-      height: 514,
-    },
-  };
+    ogImage: string;
+    ogWidth: number;
+    ogHeight: number;
+    heroWidth: number;
+    heroHeight: number;
+  }
+> = {
+  '/images/angular-19-thumbnail.webp': {
+    ogImage: '/images/og-angular.jpg',
+    ogWidth: 1200,
+    ogHeight: 630,
+    heroWidth: 1100,
+    heroHeight: 619,
+  },
+  '/images/azure-thumbnail.webp': {
+    ogImage: '/images/og-azure.jpg',
+    ogWidth: 1200,
+    ogHeight: 630,
+    heroWidth: 1200,
+    heroHeight: 514,
+  },
+};
 const cover = heroImage ? covers[heroImage] : undefined;
 ---
 
 <Layout
   title={title.length > 55 ? title : `${title} | Mohd Haroon`}
   description={description}
-  image={cover?.image ?? heroImage ?? '/images/og-default.png'}
+  image={cover?.ogImage ?? heroImage ?? '/images/og-default.png'}
   imageAlt={`${title} — cover image`}
+  imageWidth={cover?.ogWidth ?? 1200}
+  imageHeight={cover?.ogHeight ?? 630}
   type="article"
   schemaType="BlogPosting"
   publishDate={pubDate}
   modifiedDate={updatedDate ?? pubDate}
   section="Blog"
+  category={category}
   tags={tags}
   keywords={['software engineering blog', 'software engineering', 'typescript']}
   wordCount={wordCount}
@@ -59,7 +75,11 @@ const cover = heroImage ? covers[heroImage] : undefined;
     { name: title, item: `/blog/${slug}` },
   ]}
 >
-  <Article collection="blog" {...Astro.props} heroSize={cover}>
+  <Article
+    collection="blog"
+    {...Astro.props}
+    heroSize={cover ? { width: cover.heroWidth, height: cover.heroHeight } : undefined}
+  >
     <slot />
   </Article>
 </Layout>

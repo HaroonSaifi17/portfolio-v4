@@ -33,7 +33,7 @@ const categories = [
     { name: 'Blog', item: '/blog' },
   ]}
 >
-  <Navbar client:load />
+  <Navbar client:load pathname={Astro.url.pathname} />
 
   <main class="wrap archive" id="main">
     <header class="archive-head">
@@ -64,7 +64,7 @@ const categories = [
   .archive-head h1 { font-size: clamp(4.5rem, 11vw, 9rem) }
   .archive-links a { display: flex; align-items: center; gap: .45em }
   .archive-links svg { color: var(--ink) }
-  .journal { display: grid; grid-template-columns: minmax(14rem, 24%) minmax(0, 1fr); gap: 7vw }
+  .journal { display: grid; grid-template-columns: minmax(14rem, 24%) minmax(0, 1fr); gap: 7vw; scroll-margin-top: 2rem }
   @media(max-width: 820px) {
     .journal { display: block }
     .archive-head, .archive-links { gap: 1.25rem }

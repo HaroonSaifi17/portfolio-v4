@@ -46,11 +46,15 @@ const keys = [
   'PGDN',
 ];
 const arrows = new Set(['↑', '←', '↓', '→']);
-const arrowNames: Record<string, string> = {
+const keyNames: Record<string, string> = {
   '↑': 'Up',
   '←': 'Left',
   '↓': 'Down',
   '→': 'Right',
+  '/': 'Search links',
+  '−': 'Previous line start',
+  PGUP: 'Page up',
+  PGDN: 'Page down',
 };
 let row = $state(5);
 let column = $state(4);
@@ -188,12 +192,12 @@ onMount(() => {
       {:else}
         <button class="editor" tabindex="-1" aria-label="Run the portfolio preview" onclick={() => preview = true}>
           {#each lines as line, i}
-            <span class:active={row === i} class="line">
+            <span class:active={row === i} class="line" aria-hidden="true">
               <span class="number">{i+1}</span>
               <span class="source">{#each line.split(/(<\/?\w+|>|"[^"]+"|href)/g) as token}<span class:tag={token.startsWith('<') || token === '>'} class:value={token.startsWith('"')} class:attr={token === 'href'}>{token}</span>{/each}{#if row === i}<i style:left={column+'ch'}></i>{/if}</span>
             </span>
           {/each}
-          <span class="filler">~<br/>~</span>
+          <span class="filler" aria-hidden="true">~<br/>~</span>
         </button>
         <div class="mode" aria-hidden="true">
           <b>NORMAL</b><span>index.html</span><span>{row+1}:{column+1}</span>
@@ -204,7 +208,7 @@ onMount(() => {
           {#each keys as key, i}
             <button
               class:arrow={arrows.has(key)}
-              aria-label={arrowNames[key]}
+              aria-label={keyNames[key]}
               tabindex={i === focused ? 0 : -1}
               onkeydown={type}
               onclick={() => { focused = i; move(key); }}
@@ -272,12 +276,12 @@ onMount(() => {
   .attr { color: #add7ff }
   .source { white-space: pre; position: relative; min-width: 0 }
   i { position: absolute; height: 1.2em; width: 1ch; top: .1em; background: #eff5ff; mix-blend-mode: difference }
-  .filler { padding-left: 1ch; color: #657391; line-height: 1.3; overflow: hidden }
+  .filler { padding-left: 1ch; color: #7b89a8; line-height: 1.3; overflow: hidden }
   .mode { display: flex; gap: 1ch; align-items: center; background: #2a303d; font-size: 2.55cqw; line-height: 1.55; flex: none }
   .mode b { padding-inline: 1ch; background: var(--key); color: var(--editor); font-weight: 600 }
   .mode span:last-child { margin-left: auto; padding-right: 1ch }
   .command { height: 4.2cqw; padding-left: 1ch; flex: none }
-  .keys { display: grid; grid-template-columns: repeat(7, 1fr); background: #030305; padding-block: .7cqw; flex: none }
+  .keys { display: grid; grid-template-columns: repeat(7, 1fr); background: #030305; padding: .7cqw .4cqw; flex: none }
   .keys button { display: inline-flex; align-items: center; justify-content: center; font: 520 1.95cqw/1 var(--font-sans); min-height: max(22px, 5.9cqw) }
   .keys button.arrow { font-size: 2.45cqw }
   .keys button:active, .keys button:hover, .keys button:focus-visible { background: var(--key); color: var(--editor); outline-offset: -1px }

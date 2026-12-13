@@ -1,3 +1,7 @@
+@import "tailwindcss/utilities" source("../components/mdx");
+@reference "./global.css";
+@plugin "@tailwindcss/typography";
+
 .reading {
   width: min(90%, 68rem);
   margin-inline: auto;
@@ -69,6 +73,7 @@
 
 .reading-cover {
   width: 100%;
+  height: auto;
   margin-bottom: clamp(2rem, 4vw, 4rem);
 }
 
@@ -171,6 +176,7 @@
 .reading-copy :is(img, video) {
   margin-inline: auto;
   max-width: 100%;
+  height: auto;
 }
 .reading-copy pre {
   tab-size: 2;
@@ -198,18 +204,147 @@
   max-width: 100%;
 }
 
+.prose {
+  --tw-prose-body: var(--foreground);
+  --tw-prose-headings: var(--foreground);
+  --tw-prose-lead: var(--muted-foreground);
+  --tw-prose-links: var(--foreground);
+  --tw-prose-bold: var(--foreground);
+  --tw-prose-counters: var(--muted-foreground);
+  --tw-prose-bullets: var(--primary);
+  --tw-prose-hr: var(--border);
+  --tw-prose-quotes: var(--foreground);
+  --tw-prose-quote-borders: var(--primary);
+  --tw-prose-captions: var(--muted-foreground);
+  --tw-prose-kbd: var(--foreground);
+  --tw-prose-kbd-shadows: var(--foreground);
+  --tw-prose-code: var(--foreground);
+  --tw-prose-pre-code: #e4e4e7;
+  --tw-prose-pre-bg: var(--night);
+  --tw-prose-th-borders: var(--border);
+  --tw-prose-td-borders: var(--border);
+  overflow-wrap: anywhere;
+  letter-spacing: -0.012em;
+  line-height: 1.75;
+}
+.prose :where(h1, h2, h3, h4) {
+  font-weight: 700;
+  text-wrap: balance;
+  letter-spacing: -0.045em;
+}
+.prose :where(h2) {
+  margin-top: 2em;
+  font-size: 1.85em;
+  line-height: 1.12;
+}
+.prose :where(h3) {
+  line-height: 1.24;
+}
+.prose :where(strong) {
+  font-weight: 700;
+}
+.prose :where(hr) {
+  border-top: 1px solid var(--line);
+}
+.prose :where(a) {
+  text-decoration: underline;
+  text-decoration-color: var(--primary);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 2px;
+}
+.prose :where(a:hover) {
+  text-decoration-color: currentColor;
+}
+.prose :where(blockquote) {
+  border-inline-start: 3px solid var(--primary);
+  padding-left: 1.25em;
+  font-weight: 500;
+}
+.prose table {
+  display: block;
+  overflow-x: auto;
+}
+.prose :where(code)::before,
+.prose :where(code)::after {
+  content: none;
+}
+.reading-copy code:not(pre code) {
+  background: var(--muted);
+  padding: 0.2em 0.4em;
+  font-size: 0.85em;
+  font-weight: 600;
+  border-radius: 0.25em;
+  font-family: var(--font-mono);
+}
+
+/* rehype-pretty-code styles */
 .reading-copy [data-rehype-pretty-code-figure] {
   position: relative;
+  margin-block: 1.75em;
+}
+
+.reading-copy [data-rehype-pretty-code-figure] pre {
+  margin: 0;
+  border: 1px solid var(--border);
+  padding: 1.15rem 0;
+  overflow-x: auto;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  border-radius: 0.65rem;
+}
+
+.reading-copy [data-rehype-pretty-code-figure] code {
+  font-family: var(--font-mono);
+  display: block;
+  min-width: fit-content;
+}
+
+.reading-copy [data-rehype-pretty-code-figure] [data-line] {
+  padding: 0 1.25rem;
+}
+
+.reading-copy [data-rehype-pretty-code-figure] [data-highlighted-line] {
+  background-color: color-mix(in srgb, var(--primary) 12%, transparent);
+  border-left: 3px solid var(--primary);
+  padding-left: calc(1.25rem - 3px);
+}
+
+.reading-copy [data-rehype-pretty-code-title] {
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: 0.65rem 0.65rem 0 0;
+  background: var(--card);
+  padding: 0.55rem 4.75rem 0.55rem 1.25rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: var(--muted-foreground);
+}
+
+.reading-copy [data-rehype-pretty-code-title] + pre {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.reading-copy [data-line-numbers] {
+  counter-reset: line;
+}
+
+.reading-copy [data-line-numbers] > [data-line]::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 1.5rem;
+  margin-right: 1.25rem;
+  text-align: right;
+  color: var(--muted-foreground);
+  opacity: 0.5;
 }
 
 .reading-copy
   [data-rehype-pretty-code-figure]:not(:has([data-rehype-pretty-code-title]))
   pre {
-  padding-top: 2.4rem;
-}
-
-.reading-copy [data-rehype-pretty-code-title] {
-  padding-right: 4.5rem;
+  padding-top: 2.35rem;
 }
 
 .reading-copy .copy-code {
@@ -232,9 +367,9 @@
 }
 
 .reading-copy [data-rehype-pretty-code-title] ~ .copy-code {
-  top: 0.38rem;
+  top: 0.44rem;
   color: var(--foreground);
-  background: var(--secondary);
+  background: var(--background);
   border-color: var(--line);
 }
 

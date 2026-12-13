@@ -56,46 +56,90 @@ const projects = [
 </section>
 
 <script>
-  import { gsap } from 'gsap';
-  import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-  gsap.registerPlugin(ScrollTrigger);
-  document.addEventListener('astro:page-load', () => {
+  document.addEventListener('astro:page-load', async () => {
     const projects = document.querySelector('.projects');
     if (!projects) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
+    let active = true;
+    let revert: (() => void) | undefined;
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        active = false;
+        revert?.();
+      },
+      { once: true },
+    );
+
+    const [{ gsap }, { ScrollTrigger }] = await Promise.all([
+      import('gsap'),
+      import('gsap/ScrollTrigger'),
+    ]);
+    if (!active || !projects.isConnected) return;
+
+    gsap.registerPlugin(ScrollTrigger);
     const motion = gsap.matchMedia();
     motion.add('(prefers-reduced-motion: no-preference)', () => {
       gsap.from('.sleeve', {
         y: 44,
-        rotation: (i) => i % 2 ? 7 : -8,
-        stagger: .09, ease: 'power3.out', duration: .85,
-        scrollTrigger: {trigger: projects, start: 'top 93%', once: true},
+        rotation: (i) => (i % 2 ? 7 : -8),
+        stagger: 0.09,
+        ease: 'power3.out',
+        duration: 0.85,
+        scrollTrigger: { trigger: projects, start: 'top 93%', once: true },
       });
       gsap.from('.handset', {
-        yPercent: 18, rotation: 14, ease: 'none',
-        scrollTrigger: {trigger: '.bio', start: 'top bottom', end: 'center 62%', scrub: .35},
+        yPercent: 18,
+        rotation: 14,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.bio',
+          start: 'top bottom',
+          end: 'center 62%',
+          scrub: 0.35,
+        },
       });
     });
-    motion.add('(hover: hover) and (prefers-reduced-motion: no-preference)', () => {
-      const controller = new AbortController();
-      const options = { signal: controller.signal };
-      for (const sleeve of projects.querySelectorAll<HTMLElement>('.sleeve')) {
-        const disk = sleeve.querySelector('.disk');
-        if (!disk) continue;
-        gsap.set(disk, { transformPerspective: 850 });
-        const x = gsap.quickTo(disk, 'rotationX', { duration: .5, ease: 'power3' });
-        const y = gsap.quickTo(disk, 'rotationY', { duration: .5, ease: 'power3' });
-        sleeve.addEventListener('pointermove', event => {
-          const box = sleeve.getBoundingClientRect();
-          x(16 * (.5 - (event.clientY - box.top) / box.height));
-          y(20 * ((event.clientX - box.left) / box.width - .5));
-        }, options);
-        sleeve.addEventListener('pointerleave', () => { x(0); y(0); }, options);
-      }
-      return () => controller.abort();
-    });
-    document.addEventListener('astro:before-swap', () => motion.revert(), {once: true});
+    motion.add(
+      '(hover: hover) and (prefers-reduced-motion: no-preference)',
+      () => {
+        const controller = new AbortController();
+        const options = { signal: controller.signal };
+        for (const sleeve of projects.querySelectorAll<HTMLElement>('.sleeve')) {
+          const disk = sleeve.querySelector('.disk');
+          if (!disk) continue;
+          gsap.set(disk, { transformPerspective: 850 });
+          const x = gsap.quickTo(disk, 'rotationX', {
+            duration: 0.5,
+            ease: 'power3',
+          });
+          const y = gsap.quickTo(disk, 'rotationY', {
+            duration: 0.5,
+            ease: 'power3',
+          });
+          sleeve.addEventListener(
+            'pointermove',
+            (event) => {
+              const box = sleeve.getBoundingClientRect();
+              x(16 * (0.5 - (event.clientY - box.top) / box.height));
+              y(20 * ((event.clientX - box.left) / box.width - 0.5));
+            },
+            options,
+          );
+          sleeve.addEventListener(
+            'pointerleave',
+            () => {
+              x(0);
+              y(0);
+            },
+            options,
+          );
+        }
+        return () => controller.abort();
+      },
+    );
+    revert = () => motion.revert();
   });
 </script>
 

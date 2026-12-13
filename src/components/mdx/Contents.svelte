@@ -69,24 +69,25 @@ onMount(() => {
   <div class="meter" aria-hidden="true"><div style:transform={'scaleX('+progress/100+')'}></div></div>
   <div class="heading eyebrow">
     <span>On this page</span>
-    <span class="percent" aria-label={progress + '% read'}>
+    <span class="percent">
       {#if progress === 100}
         <svg viewBox="0 0 32 24" width="24" fill="var(--primary)" aria-hidden="true">
-          <title>Finished reading</title>
           <rect width="32" height="24" rx="6" />
           <path d="M9 6v5m14-5v5m-12 4q5 6 10 0" fill="none" stroke="var(--primary-foreground)" stroke-width="2.7" stroke-linecap="round"/>
         </svg>
+        <span class="sr-only">Finished reading (100%)</span>
       {:else}{progress}%{/if}
     </span>
     <button class="fold" aria-controls="outline" aria-expanded={expanded} onclick={() => expanded = !expanded}>
       <span>On this page</span>
       <span class="fold-meta">
-        <span class="percent" aria-label={progress + '% read'}>
+        <span class="percent">
           {#if progress === 100}
             <svg viewBox="0 0 32 24" width="24" fill="var(--primary)" aria-hidden="true">
               <rect width="32" height="24" rx="6" />
               <path d="M9 6v5m14-5v5m-12 4q5 6 10 0" fill="none" stroke="var(--primary-foreground)" stroke-width="2.7" stroke-linecap="round"/>
             </svg>
+            <span class="sr-only">Finished reading (100%)</span>
           {:else}{progress}%{/if}
         </span>
         <ChevronDown size={17} />
@@ -134,7 +135,7 @@ onMount(() => {
   .percent { color: var(--ink); display: grid; align-content: center; height: 20px }
   .meter { height: 3px; background: var(--line) }
   .meter div { background: var(--primary); height: 100%; transform-origin: left }
-  .fold { display: none }
+  .fold { display: none; text-transform: inherit }
   .fold-meta { display: flex; align-items: center; gap: .6rem }
   ol { margin-left: -.65rem }
   li a {

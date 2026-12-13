@@ -27,7 +27,7 @@ const tags = await getTopics();
     { name: 'Topics', item: '/blog/topics' },
   ]}
 >
-  <Navbar client:load />
+  <Navbar client:load pathname={Astro.url.pathname} />
 
   <main class="wrap archive" id="main">
     <header class="archive-head">

@@ -17,6 +17,7 @@ const {
   pubDate,
   updatedDate,
   heroImage,
+  category,
   slug,
   liveUrl,
   tags = [],
@@ -26,20 +27,29 @@ const {
 
 const cover =
   heroImage === '/images/meowfi-screenshot.webp'
-    ? { image: '/images/og-meowfi.jpg', width: 1828, height: 2428 }
+    ? {
+        ogImage: '/images/og-meowfi.jpg',
+        ogWidth: 1200,
+        ogHeight: 630,
+        heroWidth: 1828,
+        heroHeight: 2428,
+      }
     : undefined;
 ---
 
 <Layout
   title={title.length > 55 ? title : `${title} | Mohd Haroon`}
   description={description}
-  image={cover?.image ?? heroImage ?? '/images/og-default.png'}
+  image={cover?.ogImage ?? heroImage ?? '/images/og-default.png'}
   imageAlt={`${title} — case study hero image`}
+  imageWidth={cover?.ogWidth ?? 1200}
+  imageHeight={cover?.ogHeight ?? 630}
   type="article"
   schemaType="TechArticle"
   publishDate={pubDate}
   modifiedDate={updatedDate ?? pubDate}
   section="Case Study"
+  category={category}
   tags={tags}
   keywords={['software case study', 'engineering architecture', 'software project']}
   wordCount={wordCount}
@@ -68,7 +78,11 @@ const cover =
       />
     )}
   </Fragment>
-  <Article collection="case-studies" {...Astro.props} heroSize={cover}>
+  <Article
+    collection="case-studies"
+    {...Astro.props}
+    heroSize={cover ? { width: cover.heroWidth, height: cover.heroHeight } : undefined}
+  >
     <slot />
   </Article>
 </Layout>

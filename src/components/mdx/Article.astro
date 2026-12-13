@@ -51,7 +51,7 @@ const disk =
       : undefined;
 ---
 
-<Navbar client:load />
+<Navbar client:load pathname={Astro.url.pathname} />
 <main id="main">
   <article class="reading">
     <header class="reading-head" transition:name={`${prefix}-card-${slug}`}>
@@ -75,7 +75,7 @@ const disk =
             alt={`${title} — ${description}`}
             class:list={['reading-cover', { crop: heroImageCrop, 'align-top': heroImagePosition === 'top' }]}
             loading="eager"
-            decoding="async"
+            decoding="sync"
             fetchpriority="high"
             transition:name={`${prefix}-hero-${slug}`}
           />

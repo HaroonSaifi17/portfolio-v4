@@ -2,9 +2,21 @@
 import { ArrowDown, Globe } from '@lucide/svelte';
 import { onMount } from 'svelte';
 import { springCord } from '../lib/cord';
-import { createRadio } from '../lib/radio';
 
-const radio = createRadio();
+type Radio = ReturnType<typeof import('../lib/radio').createRadio>;
+let radio: Radio | undefined;
+let radioPromise: Promise<Radio> | undefined;
+let disposed = false;
+
+function getRadio() {
+  radioPromise ??= import('../lib/radio').then((m) => {
+    const instance = m.createRadio();
+    if (disposed) instance.dispose();
+    else radio = instance;
+    return instance;
+  });
+  return radioPromise;
+}
 let playing = $state(false);
 let failed = $state(false);
 let inView = $state(true);
@@ -38,7 +50,7 @@ function typeNote(event: KeyboardEvent) {
 }
 
 function playKey(button: HTMLElement, index: number) {
-  radio.note(index);
+  radio?.note(index);
   if (!reduced) {
     button.animate(
       [
@@ -52,18 +64,22 @@ function playKey(button: HTMLElement, index: number) {
 
 async function toggle() {
   if (playing) {
-    radio.pause();
+    radio?.pause();
     playing = false;
     return;
   }
   failed = false;
   playing = true;
   try {
-    await radio.play();
+    const player = await getRadio();
+    if (disposed || !playing) return;
+    await player.play();
   } catch {
     failed = true;
     playing = false;
-    radio.dispose();
+    radio?.dispose();
+    radio = undefined;
+    radioPromise = undefined;
   }
 }
 
@@ -85,10 +101,11 @@ onMount(() => {
   setMotion();
   media.addEventListener('change', setMotion);
   return () => {
+    disposed = true;
     clearInterval(timer);
     observer.disconnect();
     media.removeEventListener('change', setMotion);
-    radio.dispose();
+    radio?.dispose();
   };
 });
 
@@ -121,7 +138,7 @@ $effect(() => {
   let frame = 0;
   const bars = Array.from(equalizer.children) as HTMLElement[];
   function draw(now: number) {
-    const strength = radio.level();
+    const strength = radio?.level() ?? 0;
     bars.forEach((bar, i) => {
       const wave = Math.abs(Math.cos(0.005 * now - 0.74 * i));
       bar.style.transform = `scaleY(${0.1 + strength * (0.22 + wave)})`;
@@ -203,7 +220,7 @@ $effect(() => {
         {#if playing}
           <span class="tip">↑ Play the letters</span>
         {/if}
-        <button class="note" onclick={toggle} aria-label={playing ? 'Pause 80 WPM' : 'Play 80 WPM'}>
+        <button class="note" onclick={toggle} aria-pressed={playing} aria-label={playing ? 'Pause 80 WPM' : 'Play 80 WPM'}>
           {#if playing}80 WPM<small>Ⅱ Pause</small>{:else}Play music{/if}
           <svg class="sketch" viewBox="0 0 105 65" fill="none" aria-hidden="true">
             <path d="M101 3C102 44 52 64 4 48M18 37Q12 42 3 48Q8 54 14 62" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -218,7 +235,7 @@ $effect(() => {
     </div>
   </div>
   {#if playing && !inView}
-    <button class="pause pill" aria-label="Pause music" onclick={toggle}>Ⅱ &nbsp; 80 WPM</button>
+    <button class="pause pill" aria-pressed={playing} aria-label="Pause music" onclick={toggle}>Ⅱ &nbsp; 80 WPM</button>
   {/if}
 </section>
 
@@ -454,7 +471,7 @@ $effect(() => {
     font-size: .88rem;
   }
   :global(body:has(.pause) footer) { padding-bottom: max(90px, 4vw) }
-  .computer [role="status"] { position: absolute; top: 100%; left: 30% }
+  .computer [role="status"] { position: absolute; top: 100%; left: 30%; margin-top: .5rem; font: 500 .78rem var(--font-mono); text-transform: uppercase; letter-spacing: .025em; color: var(--ink); white-space: nowrap }
   :global(html:not(.js)) .note, :global(html:not(.js)) .local { display:none }
   @media(max-width: 960px) {
     .intro p { font-size: 2.9cqw }
