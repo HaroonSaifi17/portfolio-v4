@@ -13,9 +13,6 @@ export const GET: APIRoute = async ({ site }) => {
   const items = posts.map((post) => {
     const link = new URL(`/blog/${post.id}`, site).toString();
     const pubDate = new Date(post.data.pubDate).toUTCString();
-    const lastBuildDate = new Date(
-      post.data.updatedDate ?? post.data.pubDate,
-    ).toUTCString();
     const description = post.data.description;
     const categories = (post.data.tags ?? [])
       .map((tag) => `<category>${escapeXml(tag)}</category>`)
@@ -26,16 +23,18 @@ export const GET: APIRoute = async ({ site }) => {
       <link>${link}</link>
       <guid isPermaLink="true">${link}</guid>
       <pubDate>${pubDate}</pubDate>
-      <lastBuildDate>${lastBuildDate}</lastBuildDate>
       <dc:creator><![CDATA[Mohd Haroon]]></dc:creator>
       <description>${escapeXml(description)}</description>
       ${categories}
     </item>`;
   });
 
-  const lastBuildDate = posts[0]
-    ? new Date(posts[0].data.updatedDate ?? posts[0].data.pubDate).toUTCString()
-    : new Date().toUTCString();
+  const latestChange = posts.reduce(
+    (latest, { data }) =>
+      Math.max(latest, data.pubDate.valueOf(), data.updatedDate?.valueOf() ?? 0),
+    0,
+  );
+  const lastBuildDate = new Date(latestChange || Date.now()).toUTCString();
 
   const xml = `<?xml version="1.0" encoding="UTF-8" ?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
